@@ -1,0 +1,11 @@
+.engine-note{margin:0 var(--inset) 10px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--jade-bg);border:1px solid #cbded6;border-radius:9px;padding:10px 13px;color:var(--left);font-size:14px}
+.engine-note button{border:1px solid var(--left);background:var(--left);color:white;white-space:nowrap;padding:7px 12px;border-radius:6px}
+.preset-note{font-size:13px;line-height:1.45;color:#845214;margin-top:5px}
+#battleSides button,.unit-nav button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.results-section{scroll-margin-top:10px}
+@media(max-width:700px){#battleSides button{font-size:13px}}
+
+#backToTeams{margin-left:6px;border-color:var(--card-border);background:var(--jade-bg);color:var(--left)}
+#backToTeams:hover{color:white;background:var(--left)}
+.res-team{display:none}
+@media(max-width:1179px){.res-team{display:inline-block;background:var(--wash);color:var(--team);font-size:12px;border-radius:5px;padding:2px 5px;margin-right:5px}}

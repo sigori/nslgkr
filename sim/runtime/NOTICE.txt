@@ -1,0 +1,12 @@
+전투 계산용 브라우저 실행 환경
+
+Pyodide 0.28.3
+https://github.com/pyodide/pyodide/tree/0.28.3
+https://registry.npmjs.org/pyodide/-/pyodide-0.28.3.tgz
+MPL 2.0. See pyodide-license.txt. Source for the covered software is available at the tagged repository above.
+
+Python
+https://github.com/python/cpython/tree/v3.13.2
+See python-license.txt for the PSF license and additional notices.
+
+The runtime files are distributed unmodified. The battle model is loaded separately from engine.zip.

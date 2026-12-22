@@ -1,0 +1,352 @@
+/* 천하결전 편성 및 전투 통계. 상세 전보는 별도의 어두운 배경을 쓴다. */
+@font-face{font-family:Pret;src:url(../assets/pret.woff2) format("woff2");font-weight:45 920;font-display:swap}
+:root {
+  color-scheme:light;
+  --bg:#fafaf7;
+  --panel:#fffefa;
+  --card:#fff;
+  --input-bg:#fff;
+  --card-border:#d8dfda;
+  --text:#1a2926;
+  --muted:#586762;
+  --left:#12594f;
+  --right:#a23e32;
+  --draw:#b7b6ab;
+  --heal:#107351;
+  --dmg:#98451e;
+  --accent:#855a1c;
+  --gold:var(--accent);
+  --gold-bg:#fcf6e9;
+  --gold-line:#e2cda5;
+  --jade-bg:#e7f1eb;
+  --inset:clamp(10px,1.1vw,22px);
+}
+body {
+  max-width:1920px; margin-inline:auto;
+  font:15px/1.45 Pret,"Malgun Gothic",sans-serif;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.022em;
+  -webkit-font-smoothing:antialiased;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  accent-color:var(--left);
+}
+button,input,select {font-family:inherit;letter-spacing:inherit;font-variant-numeric:tabular-nums}
+button,select,summary {touch-action:manipulation}
+button,summary {cursor:pointer}
+button:disabled {cursor:default}
+input::placeholder {color:#6f7b75}
+:focus-visible,.unit-card :is(button,select,input):focus-visible,
+#seasonChoices button:focus-visible,.season-summary:focus-visible {
+  outline:2px solid #248675;outline-offset:1px;
+}
+[hidden] {display:none!important}
+::selection {background:#cce7dd;color:#123128}
+
+/* 상단 및 시즌 정보 */
+.topbar {padding:14px var(--inset);background:transparent;border:0;gap:10px}
+.topbar h1 {color:var(--text);font-size:22px;letter-spacing:-.045em;font-weight:790}
+.badge,.tech-btn,.br-jump,.chip.active {
+  color:var(--accent);background:var(--gold-bg);border-color:var(--gold-line);
+}
+.badge {font-size:12px;font-weight:650}
+.btn-ghost,.season-summary,.staff-controls button,.sheet-choice,.f-alloc-reset {
+  border-color:var(--card-border);background:#fff;color:var(--left);font-weight:650;
+}
+.btn-ghost {min-height:36px;white-space:nowrap;font-size:14px}
+.toggle-wrap {font-size:14px;gap:5px}
+.toggle-wrap input {width:16px;height:16px;margin:0}
+.season-summary {color:var(--muted);font-weight:450;min-height:36px}
+.season-summary:is(:hover,[aria-expanded=true]),.btn-ghost:hover,.staff-controls button:hover,
+.sheet-choice:hover,.f-alloc-reset:hover,#seasonChoices button:hover {
+  color:var(--left);background:var(--jade-bg);border-color:#93b7a8;
+}
+.season-label,.which-left,.sheet-origin a,.staff-panel .staff-more,.staff-foot a {color:var(--left)}
+.which-right {color:var(--right)}
+.season-current strong,.season-current b,#seasonChoices b {color:var(--text)}
+#seasonAccess {padding:0 var(--inset) 12px;background:transparent;border:0}
+#seasonChoices button,#seasonNotes article,.sheet-unit {
+  background:#fff;color:var(--muted);border:1px solid var(--card-border);
+}
+#seasonChoices button[aria-expanded=true],.tech-btn:hover,.tech-btn.open,.br-jump:hover {
+  background:#f7edd7;border-color:#c09c62;
+}
+#seasonChoices small,.season-note-head strong,.sheet-note summary,.staff-panel summary strong,
+.deck-message:not(:empty),.skill-level {color:var(--accent)}
+.sheet-note summary span,.sheet-origin,.staff-panel summary,.staff-foot {color:var(--muted)}
+.deck-message:not(:empty),.sheet-note {line-height:1.5}
+#battleSides,.unit-nav {display:none}
+
+/* PC에서는 여섯 명을 함께 편집한다. */
+.arena,.results-arena {grid-template-columns:minmax(0,1fr) 140px minmax(0,1fr);gap:10px}
+.arena {padding:0 var(--inset) 16px}
+.side-left,#left-results {--team:var(--left);--wash:#edf4ef;--edge:#cfdfd6}
+.side-right,#right-results {--team:var(--right);--wash:#f9efeb;--edge:#e8d6cd}
+.side-panel {
+  background:var(--wash);border:1px solid var(--edge);border-top:3px solid var(--team);
+  border-radius:12px;padding:9px;
+}
+.team-label {
+  font-weight:800;color:var(--team);font-size:16px;padding:0 2px 7px;letter-spacing:-.035em;
+}
+.side-header {margin-bottom:8px}
+.side-controls {
+  display:grid;grid-template-columns:minmax(186px,1fr) minmax(0,1fr) minmax(125px,1.3fr);
+}
+.side-controls .ctrl-preset {grid-column:span 2;min-width:0;color:var(--team);font-weight:750}
+.side-controls > * {min-height:35px;width:100%;min-width:0;font-size:14px}
+.ctrl-select,.tech-btn {padding:5px 7px}
+.ctrl-select {cursor:pointer;text-overflow:ellipsis}
+.tech-panel,.staff-panel {background:var(--panel);color:var(--text);border-color:var(--edge)}
+.tech-row input {width:43px;padding:4px 1px}
+.tech-row label {white-space:normal}
+.staff-panel {margin:7px 0 0}
+.staff-panel table {background:#fff}
+.staff-panel thead th {background:var(--wash);color:var(--team)}
+.staff-panel .current :is(th,td) {background:var(--gold-bg);color:var(--accent)}
+.staff-panel summary.needs-change,.staff-note {color:var(--right)}
+.staff-panel details {overflow-x:auto}
+
+/* 장수 카드와 검색 메뉴 */
+.cards-grid,.results-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.unit-card {
+  background:var(--card);border-color:var(--edge);padding:8px;
+  box-shadow:0 2px 4px #24342d05;
+}
+.unit-card .mini-input,.unit-card select,.unit-card .sbox-input,.unit-card .unique-skill,
+.book-row .book-face,.book-fixed,.point-box,.meta-tags .tag {
+  color:var(--text);border-color:var(--card-border);background-color:#fff;
+}
+.unit-card select {
+  background-image:linear-gradient(45deg,transparent 50%,#64766d 50%),
+                   linear-gradient(135deg,#64766d 50%,transparent 50%);
+}
+.unit-card select:not(:disabled):hover,.unit-card input:hover,
+.book-row .sbox:has(.sbox-input:hover) .book-face {border-color:var(--team)}
+.unit-identity .f-name {color:var(--team);border-color:var(--edge);background-color:var(--wash)}
+.portrait-box {border-color:#b6a281;background:#273a34}
+.portrait-row-tag {background:#152621de;color:#fffdf4}
+.stat-label,.alloc-head,.alloc-memo,.gear-choice span,.section-label small,.book-missing small {color:var(--muted)}
+.stat-total,.section-label,.gear-title {color:var(--text)}
+.stat-total {font-weight:760}
+.unit-card .point-box input,.alloc-rem,.point-steps button {color:var(--team)}
+.point-box:has([aria-invalid=true]) {border-color:var(--right)}
+.point-steps,.point-steps button:first-child {border-color:var(--card-border)}
+.point-steps button {background:var(--wash)}
+.point-steps button:enabled:hover {background:var(--team)}
+.point-steps button:disabled {color:#aab3af;background:#f8f9f7}
+.alloc-rem.alloc-over {color:#b03024}
+.f-alloc-reset {font-size:12px}
+.meta-tags {background:#f1f3f0}
+.unit-card .meta-tags select,.unit-card .meta-tags input,.meta-tags .tag {color:var(--text)}
+.unit-card .meta-tags .fac-converted,.unit-card .unique-skill,
+.book-row .hero-book .book-face,.book-row .book-fixed.is-exclusive {
+  background-color:var(--gold-bg);color:var(--accent);border-color:var(--gold-line);
+}
+.section-label::after,.gear-title::after {background:#e3e7e3}
+.sbox-menu {
+  background:#fff;border-color:var(--team);box-shadow:0 5px 18px #172d2926;
+  scrollbar-width:thin;overscroll-behavior:contain;
+}
+.sbox-clear {right:1px;width:20px;height:100%;font-size:17px}
+.sbox-group {background:var(--gold-bg);border-color:var(--gold-line)}
+.sbox-item:hover,.sbox-item.active {background:var(--wash)}
+.book-row .sbox:not(.has-value) .book-face {color:var(--muted)}
+.unit-card .book-row .hero-book input,.book-row .sbox-item.hero-book,
+.book-row .book-missing.hero-book,.sheet-unit .is-exclusive {color:var(--accent)}
+.book-row .sbox-input:focus-visible + .book-face {outline:2px solid var(--team)}
+@container unit (max-width:190px) {
+  .stat-cell {grid-template-columns:auto minmax(23px,1fr) minmax(43px,44%)}
+  .stat-total {padding:0 1px 0 0}
+  .unit-top {grid-template-columns:minmax(0,36%) minmax(0,1fr)}
+  .gear-row {grid-template-columns:40px 26px minmax(0,1fr)}
+  .gear-choice {grid-template-columns:29px minmax(0,1fr)}
+  .gear-choice span {font-size:10.5px}
+  .unit-card .gear-choice select {padding-inline:1px 8px;background-position:calc(100% - 5px) 53%,calc(100% - 2px) 53%;background-size:3px 3px}
+  .row-pair {grid-template-columns:minmax(0,1fr) 43px}
+  .unit-card .row-pair select {padding-inline:1px 12px}
+  .unit-card .row-pair :is(input,.unique-skill) {padding-left:4px}
+  .alloc-head {gap:3px}
+}
+
+/* 전투 설정, 실행과 취소 */
+.vs-column {min-width:0;gap:9px;padding-top:38px}
+.vs-badge {font:italic 800 30px/1.2 Georgia,serif;color:var(--accent);letter-spacing:-.035em;text-shadow:none}
+.run-box {background:#fff;padding:8px;width:100%}
+.run-box label {font-size:14px;font-weight:650;color:var(--text)}
+.run-box input {min-height:36px}
+.chip {min-height:30px;font-weight:620}
+.chip.active,.chip:hover {background:var(--jade-bg);color:var(--left);border-color:#8bb5a4}
+.btn-battle,#cancelBattle {
+  width:100%;background:var(--left);color:#fff;border-radius:8px;box-shadow:0 3px 8px #133b301c;
+  font-size:17px;font-weight:750;min-height:44px;padding:10px 6px;
+}
+.btn-battle:hover {background:#0d453d;filter:none}
+#cancelBattle {background:#fff;color:var(--right);border:1px solid #d3ab9e;box-shadow:none}
+.status-text {font-size:13px;line-height:1.5;min-height:0}
+#statusText {font-weight:650;color:var(--left)}
+.status-text:empty {display:none}
+
+/* 양측 결과는 편집 중인 팀과 무관하게 모두 표시한다. */
+.results-section {padding:0 var(--inset) 20px}
+.results-arena {grid-template-columns:repeat(2,minmax(0,1fr))}
+.results-divider {display:none}
+.summary-bar,.res-card {background:#fff}
+.win-numbers {gap:8px}
+.win-left small {color:var(--muted)!important}
+.win-right {text-align:right}
+.win-gauge,.skill-bar-bg {background:#e9ece9}
+.sim-warnings {color:var(--accent);background:var(--gold-bg)}
+.br-jump {font-weight:680}
+.results-grid,.res-card,.res-head {min-width:0}
+.res-card {border-color:var(--edge);border-top:3px solid var(--team)}
+.res-head,.skill-stat-top {flex-wrap:wrap;gap:3px 5px}
+.res-name {color:var(--team)}
+.res-totals {display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.res-heal {margin-left:0}
+.skill-stat-top > span:last-child {font-size:13px}
+.skill-stat-top > span span {color:var(--heal)!important}
+.skill-bar-fill {background:#c37d39}
+.skill-bar-fill.heal-only {background:#358c71}
+.log-panel {color-scheme:dark;color:#e2e9f3;background:#161e28;border-color:#354155;--accent:#f1cd85}
+.log-panel :is(.log-tab,.tech-chip) {--input-bg:#202939;--muted:#b3c4d6;--card-border:#455369;--text:#eef4fa}
+#reportHost {--br-blue:#7ee1cc}
+#reportHost .br-team.br-ally {background:linear-gradient(105deg,#143831,#172c31)}
+#reportHost :is(button,input,select) {max-width:100%}
+#reportHost .br-shortcuts {min-width:0}
+
+/* 1180~1399에서는 실행 영역을 가로로 놓아 세 장씩을 유지한다. */
+@media (max-width:1399px) {
+  .arena {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vs-column {
+    grid-column:1/-1;order:-1;position:static;flex-flow:row wrap;padding:9px 12px;
+    background:#fff;border:1px solid var(--card-border);border-radius:10px;
+    justify-content:flex-start;gap:6px 12px;
+  }
+  .vs-badge {display:none}
+  .run-box {display:flex;align-items:center;gap:8px;width:auto;padding:0;border:0}
+  .run-box label,.run-presets {margin:0}
+  .run-box input {width:86px}
+  .chip {min-height:36px;min-width:40px}
+  .btn-battle,#cancelBattle {width:auto;min-width:110px;min-height:38px;padding:7px 12px;font-size:16px}
+  .status-text {text-align:left}
+  .vs-column > div.status-text {flex:1 1 190px}
+  #statusText {text-align:right}
+}
+@media (max-width:1179px) {
+  .arena,.results-arena {grid-template-columns:minmax(0,1fr)}
+  .vs-column {gap:5px 10px}
+  .vs-column > div.status-text {flex-basis:245px}
+  body.focus-left .side-right,body.focus-right .side-left,.team-label {display:none}
+  #battleSides,.unit-nav {
+    gap:5px;grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #battleSides {display:grid;margin:0 var(--inset) 8px}
+  #battleSides button,.unit-nav button {
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    min-width:0;min-height:40px;padding:6px;border-radius:7px;
+    font-weight:700;font-size:15px;color:var(--team);border:1px solid var(--edge);
+    background:#fff;
+  }
+  #battleSides button:first-child {--team:var(--left);--edge:#b2d0c2}
+  #battleSides button:last-child {--team:var(--right);--edge:#debab2}
+  #battleSides button:is(.active,[aria-pressed=true]),.unit-nav button:is(.active,[aria-pressed=true]) {
+    background:var(--team);border-color:var(--team);color:white;
+  }
+  .side-controls {grid-template-columns:186px minmax(0,1fr) 100px 106px 140px}
+  .side-controls .ctrl-preset {grid-column:auto}
+  .side-controls > * {min-height:38px}
+  .sheet-units {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:910px) {
+  .vs-column > div.status-text {flex-basis:40%}
+  .btn-battle {margin-left:auto}
+  .side-controls {grid-template-columns:175px minmax(0,1fr) 80px 91px 124px}
+  .side-controls > * {padding-inline:4px;font-size:13px}
+  .win-left,.win-right {font-size:18px}
+  .win-left small {display:block}
+}
+@media (max-width:700px) {
+  :root {--inset:9px}
+  .topbar {padding-block:10px;gap:7px}
+  .topbar h1 {font-size:18px}
+  .topbar-actions {width:auto;flex:1;justify-content:flex-end}
+  .topbar-actions:has(.toggle-wrap:not([hidden])) {flex-basis:100%;justify-content:space-between}
+  .btn-ghost {padding:6px 10px}
+  .season-summary {gap:3px 10px;padding:5px}
+  .season-current {column-gap:7px}
+  .season-live {gap:4px}
+  .arena {gap:8px}
+  .vs-column {display:grid;grid-template-columns:minmax(0,1fr) clamp(86px,24%,118px);gap:6px;padding:8px}
+  .run-box {display:grid;grid-template-columns:minmax(60px,1fr) minmax(102px,1.7fr);gap:5px}
+  .run-box label {grid-column:1/-1;text-align:left;font-size:13px}
+  .run-box input,.chip {min-width:0;width:100%;min-height:38px}
+  .btn-battle,#cancelBattle {min-width:0;min-height:38px;padding-inline:6px;align-self:end;margin:0}
+  .vs-column > .status-text,.vs-column > #cancelBattle {grid-column:1/-1}
+  .vs-column > .status-text,#statusText {text-align:left;font-size:12px}
+  #jaoOption {grid-row:2}
+  .side-panel {padding:7px}
+  .side-controls {grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(115px,1.3fr);gap:5px}
+  .side-controls > :is([id$="-season"],.ctrl-preset) {grid-column:1/-1;font-size:14px}
+  .staff-panel,.tech-panel {padding:7px}
+  .staff-controls .ctrl-select {font-size:13px;min-height:36px}
+  .staff-panel :is(td,th) {padding:4px}
+  .tech-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .tech-row input {min-height:32px}
+  .tech-chip,.sheet-choice {min-height:34px}
+  .unit-nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:7px}
+  .unit-nav button {font-size:14px;min-height:38px;padding:5px 2px}
+  .cards-grid {
+    display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+    overscroll-behavior-x:contain;scrollbar-width:none;
+  }
+  .cards-grid::-webkit-scrollbar {display:none}
+  .unit-card {
+    flex:0 0 calc(100% - clamp(22px,7vw,48px));scroll-snap-align:start;
+    scroll-snap-stop:always;gap:6px;font-size:14px;padding:10px;
+  }
+  .unit-card:last-child {scroll-snap-align:end}
+  .unit-card :is(.f-name,.row-pair select,.sbox-input,.unique-skill),
+  .unit-card .meta-tags :is(.tag,select,input),.unit-card .gear-row :is(select,input),
+  .book-row :is(.sbox,.book-fixed) {min-height:37px;font-size:14px}
+  .stat-grid {grid-template-rows:repeat(4,minmax(41px,1fr))}
+  .point-box {grid-template-columns:minmax(0,1fr) 30px}
+  .unit-card .point-box input {font-size:15px}
+  .point-steps i {width:7px;height:7px}
+  .f-alloc-reset {min-height:32px;padding-inline:8px}
+  .sbox-clear {width:27px}
+  .unit-card .sbox-input {padding-right:26px}
+  .unit-card .sbox-menu {max-height:210px}
+  .book-row .sbox-menu {top:auto;bottom:calc(100% + 4px)}
+  .sbox-item {padding:8px 10px;font-size:14px}
+  .results-grid,.sheet-units {grid-template-columns:1fr}
+  .summary-bar {padding:10px}
+  .win-numbers {display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start}
+  .win-center {grid-column:1/-1;order:3;font-size:13px}
+  .win-left,.win-right {font-size:clamp(15px,4.3vw,18px)}
+  .res-card {padding:12px}
+  .skill-counts {font-size:13px}
+  .log-panel.is-detailed {padding:10px 6px}
+}
+@media (max-width:359px) {
+  :root {--inset:6px}
+  .topbar h1 {font-size:16px}
+  .topbar-actions .btn-ghost {padding-inline:7px}
+  .side-controls {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 108px}
+  .side-controls > * {font-size:12px;padding-inline:2px}
+  .unit-card {padding:8px}
+  .unit-card .meta-tags :is(.tag,select,input),.unit-card .gear-row :is(select,input) {font-size:13px}
+  .tech-row input {width:36px}
+  .tech-group {padding:5px}
+}
+@container report (max-width:480px) {
+  .br-arena {grid-template-columns:minmax(0,1fr)}
+  .br-team header span {width:auto;order:0}
+  #reportHost .br-hero {min-height:54px;gap:2px}
+  .br-hero b,.br-hero small {font-size:12px}
+  #reportHost .br-hero img {width:35px;height:35px}
+}
+@media (prefers-reduced-motion:reduce) {
+  * {scroll-behavior:auto!important;transition:none!important}
+}
+

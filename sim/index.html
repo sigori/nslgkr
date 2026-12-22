@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>삼국지 천하결전 전투 시뮬레이터</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="battle_report.css" />
+  <link rel="stylesheet" href="arena.css" />
+  <link rel="stylesheet" href="bridge.css" />
+</head>
+<body class="focus-left">
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>전투 시뮬레이터</h1>
+      <span class="badge">브라우저 계산</span>
+    </div>
+    <button class="season-summary" id="seasonOverview" type="button" aria-expanded="false" aria-controls="seasonAccess">
+      <span class="season-label">시즌별 학습 상태</span>
+      <span class="season-live" id="seasonCounts" aria-live="polite"></span>
+    </button>
+    <div class="topbar-actions">
+      <label class="toggle-wrap" hidden title="시즌 4 검증덱에 실전 평균 돌파를 적용합니다">
+        <input type="checkbox" id="useRealGrade" />
+        <span>현실 돌파 프리셋</span>
+      </label>
+      <button id="swapBtn" class="btn-ghost" type="button">아군·적군 교체 ⇄</button>
+    </div>
+  </header>
+  <div class="engine-note" id="engineNote" role="status">
+    <span id="engineText">전투 엔진을 준비하고 있습니다. 처음 실행할 때 약 12MB를 불러옵니다.</span>
+    <button type="button" id="retryEngine" hidden>다시 시도</button>
+  </div>
+  <div id="battleSides" role="group" aria-label="편성할 부대">
+    <button type="button" data-team="left" aria-pressed="true">아군</button>
+    <button type="button" data-team="right" aria-pressed="false">적군</button>
+  </div>
+  <section id="seasonAccess" aria-label="시즌별 학습 상태" hidden>
+    <div id="seasonChoices" aria-label="시즌별 상세 정보" role="group"></div>
+    <div id="seasonNotes"></div>
+  </section>
+  <main class="arena">
+    <!-- 좌측 덱 (아군) -->
+    <section class="side-panel side-left" id="side-left">
+      <div class="team-label">아군</div>
+      <div class="side-header">
+        <div class="side-controls">
+          <select class="ctrl-select" id="left-season" aria-label="아군 시즌"></select>
+          <select class="ctrl-select ctrl-preset" id="left-preset" aria-label="아군 티어덱 선택"></select>
+          <select class="ctrl-select" id="left-formation" aria-label="아군 진형"></select>
+          <select class="ctrl-select ctrl-sm" id="left-spec" aria-label="아군 병종 특화">
+            <option value="방어">특화: 방어</option>
+            <option value="공격">특화: 공격</option>
+          </select>
+          <button type="button" class="tech-btn" id="left-tech-btn">군사 기술 (만렙)</button>
+        </div>
+        <section class="staff-panel" id="left-staff-panel" aria-label="아군 막료 설정" hidden>
+          <div class="staff-controls">
+            <label for="left-staff-name">막료</label>
+            <select class="ctrl-select" id="left-staff-name" aria-label="아군 막료"></select>
+            <select class="ctrl-select" id="left-staff-holder" aria-label="아군 막료 지정 장수"></select>
+            <select class="ctrl-select" id="left-staff" aria-label="아군 막료 레벨"></select>
+            <button type="button" id="left-staff-reset" aria-label="아군 추천 막료 복원">추천 복원</button>
+          </div>
+          <details id="left-staff-detail">
+            <summary id="left-staff-summary"></summary>
+            <p id="left-staff-description"></p>
+            <table id="left-staff-table" aria-label="아군 막료 단계별 효과"></table>
+            <div class="staff-foot">중국판 기준 · 실전 검증 전 <a id="left-staff-origin" target="_blank" rel="noopener noreferrer">막료 시트 ↗</a></div>
+          </details>
+          <div class="staff-note" role="status" id="left-staff-note"></div>
+        </section>
+        <div class="preset-note" id="left-preset-note" hidden></div>
+        <div class="deck-message" id="left-deck-message" role="status"></div>
+        <details class="sheet-note" id="left-sheet" hidden></details>
+        <div class="tech-panel hidden" id="left-tech-panel"></div>
+      </div>
+      <div class="unit-nav" id="left-nav" role="group" aria-label="아군 장수 선택"></div>
+      <div class="cards-grid" id="left-cards"></div>
+    </section>
+
+    <!-- 중앙 VS & 전투 시작 -->
+    <aside class="vs-column">
+      <div class="vs-badge">VS</div>
+      <div class="run-box">
+        <label for="runsInput">시뮬레이션 횟수</label>
+        <input type="number" id="runsInput" value="10" min="1" max="2000" step="1" />
+        <div class="run-presets">
+          <button type="button" class="chip" data-runs="1">1</button>
+          <button type="button" class="chip active" data-runs="10">10</button>
+          <button type="button" class="chip" data-runs="50">50</button>
+        </div>
+      </div>
+      <label id="jaoOption" class="status-text" hidden
+             title="자오의 묘책에만 적용합니다. 체크하면 포진 예측용 보정을 빼고 직격과 출혈의 증감률을 분리해 계산합니다.">
+        <input id="jaoOnly" type="checkbox" /> 위연 타격 검산
+      </label>
+      <button id="battleBtn" class="btn-battle" type="button" disabled>전투 시작</button>
+      <button id="cancelBattle" type="button" hidden>계산 중지</button>
+      <div class="status-text">실전과 차이가 있을 수 있습니다. 실측값이 없는 전법은 돌파당 +3%로 추정합니다.</div>
+      <div id="statusText" role="status" class="status-text">티어덱을 선택하고 전투 시작을 누르세요</div>
+    </aside>
+
+    <!-- 우측 덱 (적군) -->
+    <section class="side-panel side-right" id="side-right">
+      <div class="team-label">적군</div>
+      <div class="side-header">
+        <div class="side-controls">
+          <select class="ctrl-select" id="right-season" aria-label="적군 시즌"></select>
+          <select class="ctrl-select ctrl-preset" id="right-preset" aria-label="적군 티어덱 선택"></select>
+          <select class="ctrl-select" id="right-formation" aria-label="적군 진형"></select>
+          <select class="ctrl-select ctrl-sm" id="right-spec" aria-label="적군 병종 특화">
+            <option value="방어">특화: 방어</option>
+            <option value="공격">특화: 공격</option>
+          </select>
+          <button type="button" class="tech-btn" id="right-tech-btn">군사 기술 (만렙)</button>
+        </div>
+        <section class="staff-panel" id="right-staff-panel" aria-label="적군 막료 설정" hidden>
+          <div class="staff-controls">
+            <label for="right-staff-name">막료</label>
+            <select class="ctrl-select" id="right-staff-name" aria-label="적군 막료"></select>
+            <select class="ctrl-select" id="right-staff-holder" aria-label="적군 막료 지정 장수"></select>
+            <select class="ctrl-select" id="right-staff" aria-label="적군 막료 레벨"></select>
+            <button type="button" id="right-staff-reset" aria-label="적군 추천 막료 복원">추천 복원</button>
+          </div>
+          <details id="right-staff-detail">
+            <summary id="right-staff-summary"></summary>
+            <p id="right-staff-description"></p>
+            <table id="right-staff-table" aria-label="적군 막료 단계별 효과"></table>
+            <div class="staff-foot">중국판 기준 · 실전 검증 전 <a id="right-staff-origin" target="_blank" rel="noopener noreferrer">막료 시트 ↗</a></div>
+          </details>
+          <div class="staff-note" role="status" id="right-staff-note"></div>
+        </section>
+        <div class="preset-note" id="right-preset-note" hidden></div>
+        <div class="deck-message" id="right-deck-message" role="status"></div>
+        <details class="sheet-note" id="right-sheet" hidden></details>
+        <div class="tech-panel hidden" id="right-tech-panel"></div>
+      </div>
+      <div class="unit-nav" id="right-nav" role="group" aria-label="적군 장수 선택"></div>
+      <div class="cards-grid" id="right-cards"></div>
+    </section>
+  </main>
+
+  <!-- 하단 전투 결과 영역 -->
+  <section class="results-section hidden" id="resultsSection">
+    <div class="summary-bar" id="summaryBar"></div>
+
+    <div class="results-arena">
+      <div class="results-grid" id="left-results"></div>
+      <div class="results-divider"></div>
+      <div class="results-grid" id="right-results"></div>
+    </div>
+
+    <details class="log-panel" id="battleReport" open>
+      <summary id="reportTitle">전투 전보</summary>
+      <div id="reportChooser" hidden></div>
+      <div id="reportHost"></div>
+      <template id="legacyReport">
+      <div class="log-toolbar">
+        <div class="log-tabs" id="logTabs"></div>
+        <button type="button" class="tech-chip" id="copyLogBtn">전체 로그 복사</button>
+      </div>
+      <div id="sampleLog" class="log-viewer"></div>
+      </template>
+    </details>
+  </section>
+
+  <script src="presets.js"></script>
+  <script src="battle_report.js"></script>
+  <script src="bridge.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
