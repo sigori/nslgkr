@@ -795,12 +795,6 @@ function renderSide(side) {
   clearBattle();
   const st = STATE[side];
   renderSheetInfo(side, st);
-  const hasWeiYan = ["left", "right"].some(key => STATE[key]?.장수?.some(u => u.이름 === "위연"));
-  const jaoOption = document.getElementById("jaoOption");
-  if (jaoOption) {
-    jaoOption.hidden = !hasWeiYan;
-    if (!hasWeiYan) document.getElementById("jaoOnly").checked = false;
-  }
   document.getElementById(`${side}-formation`).value = st.진형;
   document.getElementById(`${side}-spec`).value = st.병종특화 || "방어";
   renderTechPanel(side);
@@ -1279,7 +1273,7 @@ function renderResults(data, sentPayload) {
       <strong>결과 해석 시 주의</strong>
       <ul>${warnings.map(text => `<li>${escapeHtml(text)}</li>`).join("")}</ul>
     </div>` : ""}
-    ${s.jao_model ? `<div class="res-legend">위연 · ${escapeHtml(s.jao_model)} · ${s.jao_model === "분리식" ? "타격별 증감률을 분리해 계산했습니다." : "누락된 전투 조건에 따른 오차를 보정했습니다."}</div>` : ""}
+    ${s.jao_model ? `<div class="res-legend">위연 · ${escapeHtml(s.jao_model)} · 직격과 출혈에 같은 병기 피해 공식을 적용했습니다.</div>` : ""}
     <div class="res-legend">전투 1회당 평균입니다. 발동 횟수와 타격 횟수는 다를 수 있으며, 집계하지 않은 항목은 —로 표시합니다.</div>
     <button type="button" id="toBattleReport" class="br-jump">상세 전보 보기 ↓</button>
     <button type="button" id="backToTeams" class="br-jump">편성으로 돌아가기 ↑</button>
@@ -1517,7 +1511,6 @@ async function runBattle() {
       left: stateToApiDeck(STATE.left),
       right: stateToApiDeck(STATE.right),
       runs,
-      reaction_rules: document.getElementById("jaoOnly")?.checked === true,
     };
     const resp = await BattleEngine.request("/api/simulate", {
       method: "POST",
@@ -1578,7 +1571,7 @@ async function init() {
   });
 
   document.addEventListener("change", (e) => {
-    if (e.target.closest(".unit-card") || e.target.id === "jaoOnly" || e.target.id.endsWith("-spec")) clearBattle();
+    if (e.target.closest(".unit-card") || e.target.id.endsWith("-spec")) clearBattle();
   }, true);
   document.getElementById("useRealGrade").addEventListener("change", () => {
     ["left", "right"].forEach(side => {
