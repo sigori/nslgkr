@@ -29,7 +29,7 @@ const seasonReader=(()=>{
   }
   function days(b){
     return `<section class="rg-days"><h2>${h(b.title)}</h2>${b.rows.map(([d,time,source,title,desc])=>`<article class="rg-day" tabindex="-1" id="day-${d}">
-      <div><strong>${d}일 차</strong><span>${h(time)}</span></div><div><span class="rg-tag ${source==='유저 예상'?'uncertain':source==='대만 공략소'?'tw':''}">${h(source)}</span>
+      <div><strong>${d}일 차</strong><span>${h(time)}</span></div><div><span class="rg-tag ${source==='유저 예상'?'uncertain':source==='대만 공략소'?'tw':source==='한국판 프리뷰'?'kr':''}">${h(source)}</span>
       <h3>${h(title.replace(/ +\/ +/,' · '))}</h3><p>${h(desc)}</p></div></article>`).join('')}</section>`;
   }
   function deck(b){
@@ -63,8 +63,11 @@ const seasonReader=(()=>{
   }
   const before={
     overview:()=>`<div class="rg-start">${[['timeline','calendar','1~16일 차 일정'],['palace','shield','황성 공략'],['teams','swords','덱 22개 평가']].map(([id,icon,title])=>`<button data-guide="${id}">${ic(icon,21)}${title}${ic('right',15)}</button>`).join('')}</div>${window.SheetGuide.links(5)}<h2>두 진영의 진군 경로</h2>`,
-    timeline:()=>`<nav class="rg-calendar" aria-label="일차 바로가기">${Array.from({length:16},(_,i)=>`<button data-guide="timeline/day-${i+1}" aria-label="${i+1}일 차로 이동" class="${[6,8,10].includes(i+1)?'gate':''}">${i+1}</button>`).join('')}</nav><div class="rg-caption">6·8·10일 차 정오에 관문이 열립니다. <small>대만 서버 기준</small></div>`,
+    timeline:()=>`<nav class="rg-calendar" aria-label="일차 바로가기">${Array.from({length:16},(_,i)=>`<button data-guide="timeline/day-${i+1}" aria-label="${i+1}일 차로 이동" class="${[6,8,10].includes(i+1)?'gate':''}">${i+1}</button>`).join('')}</nav><div class="rg-caption"><strong>한국판 · 6일 차 13시</strong> 경기 관문 개방 <small>8·10일 차 내성 관문은 대만 현지 시각</small></div>`,
     palace:()=>shortcuts(['fire','outer','plans']),
+    growth:()=>shortcuts(['skills','plans','timeline']),
+    plans:()=>shortcuts(['growth','fire','rewards']),
+    fire:()=>shortcuts(['plans','rewards','outer']),
     generals:()=>shortcuts(['skills','teams'])+'<h2>신규 무장 6명</h2>',
     skills:()=>shortcuts(['generals','growth','coexist']),
     coexist:()=>`<div class="rg-links"><button data-page="decks/daily">일차별 공존덱 ${sheets.value('daily').decks.length}개 보기${ic('right',16)}</button></div>`,
@@ -73,7 +76,7 @@ const seasonReader=(()=>{
   };
   const after={
     overview:()=>`<h2>신규 무장과 전법</h2>${gridHeroes(base(sel(),'heroes'))}${shortcuts(['generals','skills'])}`,
-    generals:()=>`<h2>시즌 한정 무장</h2>${gridHeroes(sel().exclusiveHeroes)}<h2>신규 학습 전법</h2>${listSkills(base(sel(),'skills'))}<p class="hint">신규 전법은 대만판 명칭을 한자음으로 표기했습니다.</p>${shortcuts(['skills'])}`,
+    generals:()=>`<h2>시즌 한정 무장</h2>${gridHeroes(sel().exclusiveHeroes)}<h2>신규 학습 전법</h2>${listSkills(base(sel(),'skills'))}<p class="hint">연의 전법 이름은 한국판 프리뷰를 따릅니다. 신규 학습 전법 7종은 대만판 명칭을 한자음으로 옮겼습니다.</p>${shortcuts(['skills'])}`,
     skills:()=>`<h2>시즌 한정 전법</h2>${listSkills(sel().exclusiveSkills)}<div class="rg-links"><button data-page="packs">패업 카드팩 보기${ic('right',16)}</button></div>`,
     timeline:()=>shortcuts(['growth','coexist']),
     palace:()=>shortcuts(['fire']),
@@ -90,7 +93,7 @@ const seasonReader=(()=>{
           <h1 id="rg-title" tabindex="-1">${h(c.headline)}</h1><p>${h(c.lead)}</p></header>
         <div class="rg-content">
           ${before[c.id]?.()||''}${c.blocks.map(block).join('')}${after[c.id]?.()||''}
-          ${c.refs.length?`<div class="rg-cite"><span>참고 자료</span>${c.refs.map(r=>`<button data-guide="sources/ref-${r}" title="${h(index.get('sources').blocks[1].items[r-1].title)}">${num(r)}</button>`).join('')}${go(index.get('sources'),'','출처 보기')}</div>`:''}
+          ${c.refs.length?`<div class="rg-cite"><span>참고 자료</span>${c.refs.map(r=>`<button data-guide="sources/ref-${r}" title="${h(index.get('sources').blocks[1].items[r-1].title)}">${r===16?'한국판 프리뷰':num(r)}</button>`).join('')}${go(index.get('sources'),'','출처 보기')}</div>`:''}
         </div>
         <nav class="rg-turn" aria-label="가이드 이동">${prev?`<button data-guide="${prev.id}">${ic('back',17)}<span><small>이전</small>${h(prev.title)}</span></button>`:'<button data-page="home">'+ic('back',17)+'홈으로</button>'}
         <button data-info="toc" aria-label="전체 목차">${ic('book',19)}</button>
@@ -111,7 +114,7 @@ const seasonReader=(()=>{
   }
   function search(t){
     const flatten=value=>Array.isArray(value)?value.map(flatten).join('|'):value&&typeof value==='object'?flatten(Object.values(value)):String(value);
-    const hits=chapters.filter(c=>raw([c.title,c.headline,c.lead,...c.blocks.map(b=>b.type==='days'?b.rows.map(([n,...fields])=>[n+'일 차',...fields].join('|')).join('|'):[b.text,b.title,b.name,flatten(b.steps||b.rows||b.sides||[])].join('|'))].join('|')).includes(t));
+    const hits=chapters.filter(c=>raw([c.title,c.headline,c.lead,...c.blocks.map(b=>b.type==='days'?b.rows.map(([n,...fields])=>[n+'일 차',...fields].join('|')).join('|'):[b.text,b.title,b.name,flatten(b.labels||[]),flatten(b.steps||b.rows||b.sides||[])].join('|'))].join('|')).includes(t));
     return hits.length?`<h3>${h(seasonName)} 가이드</h3><div class="rg-links">${hits.map(c=>go(c)).join('')}</div>`:'';
   }
   return {page,menu,sync,image,search};
