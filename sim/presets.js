@@ -159,7 +159,7 @@ window.SitePresets=(()=>{
      equip:Object.fromEntries(Object.entries(meta.equip_options).map(([k,v])=>[k,new Set(v.map(x=>x.name))]))};
    for(const label of orig.seasons){
      const sid=Number(label.match(/^시즌 (\d+)/)?.[1]),rows=decks.filter(d=>d.sid===sid);
-     if(label.includes('검증')||!rows.length){seasons.push(label);sets[label]=orig.sets[label];continue;}
+     if(label.includes('검증')){seasons.push(label);sets[label]=orig.sets[label];continue;}
      const templates=Object.values(orig.sets[label]),next=Object.create(null);
      for(const d of rows){
        const number=d.id.match(/^s\d+-(\d+)(?:-v\d+)?$/)?.[1];
@@ -170,8 +170,14 @@ window.SitePresets=(()=>{
        if(preset)next[key]=preset;
        index[d.id]={season:'',key:preset?key:'',title:key,note:[...notes].join(' · ')};
      }
-     const size=Object.keys(next).length,season=size?label.replace(/\d+덱\)$/,size+'덱)'):label;
-     seasons.push(season);sets[season]=size?next:orig.sets[label];
+     const size=Object.keys(next).length,season=label.replace(/\d+덱\)$/,size+'덱)');
+     // A season with no published decks still supports manual composition.
+     if(!size){
+       const name='시즌 '+sid;
+       next['직접 편성']={시즌:name,진형:Object.keys(meta.formations)[0],
+         장수:meta.season_access[name].heroes.slice(0,3).map(이름=>({이름,레벨:50,병력:10000,돌파:0}))};
+     }
+     seasons.push(season);sets[season]=next;
      for(const d of rows)index[d.id].season=season;
    }
    meta.seasons=seasons;meta.season_presets=sets;

@@ -81,6 +81,9 @@ window.StrategyBattle=(()=>{
   let initial,booting=false,mounted=false,snapshot,source,season,map;
   const sides=['left','right'], by=id=>document.getElementById(id);
   const active={left:0,right:0};
+  // A fresh preset gets a new state object. Manual edits mutate it in place.
+  // Tracking by object also works after swapping the two teams.
+  const loaded=new WeakMap(),retained=new WeakSet();
   const selected=side=>Object.entries(map).find(([,d])=>d.key&&d.season===by(side+'-season').value&&d.key===by(side+'-preset').value);
   function highlight(side,n){
     active[side]=n;
@@ -100,7 +103,8 @@ window.StrategyBattle=(()=>{
   function sideRendered(side,st){
     const nav=by(side+'-nav'),note=by(side+'-preset-note');
     const current=selected(side)?.[1];
-    note.textContent=current?.note||'';
+    if(!loaded.has(st))loaded.set(st,JSON.stringify(st));
+    note.textContent=retained.has(st)?'직접 편성은 유지했습니다. 최신 구성을 적용하려면 프리셋을 다시 선택하세요.':current?.note||'';
     note.hidden=!note.textContent;
     const team=side==='left'?'아군':'적군';
     const button=document.querySelector('[data-team="'+side+'"]');
@@ -122,22 +126,33 @@ window.StrategyBattle=(()=>{
     if(changed){
       const previous={};
       if(!fresh)for(const side of sides){
-        previous[side]={id:selected(side)?.[0],key:by(side+'-preset').value,label:by(side+'-season').value};
+        const key=by(side+'-preset').value,label=by(side+'-season').value;
+        previous[side]={id:selected(side)?.[0],key,label,preset:META.season_presets[label]?.[key]};
       }
       map=SitePresets.install(META,decks);
       source=decks;
-      // An asynchronous sheet refresh only replaces the menus. Keep edited units intact.
+      // Reconcile by document ID, not by display name or row index.
       if(!fresh)for(const side of sides){
-        const {id,key,label}=previous[side], entry=map[id];
+        const {id,key,label,preset}=previous[side],entry=map[id],st=STATE[side];
         const group=entry?.season||META.seasons.find(x=>x.split(' (')[0]===label.split(' (')[0]&&x.includes('검증')===label.includes('검증'));
+        const next=entry?.key&&META.season_presets[group]?.[entry.key];
+        const changedPreset=id&&(!next||JSON.stringify(preset)!==JSON.stringify(next));
+        const lostEmpty=!id&&key==='직접 편성'&&!Object.hasOwn(META.season_presets[group]||{},key);
+        const editing=loaded.get(st)!==JSON.stringify(st)||!by('cancelBattle').hidden
+          ||by(side+'-cards').contains(document.activeElement);
         by(side+'-season').innerHTML=buildOptions(META.seasons,group,formatSeason);
-        availableDecks(side,entry?.key||key);
-        if(id&&!entry?.key){
-          const select=by(side+'-preset');
-          select.add(new Option('이전 편성 유지','',true,true),0);
-          select.value='';
+        if((changedPreset||lostEmpty)&&!editing&&!retained.has(st)){
+          chooseDeck(side,entry?.key||undefined);
+          continue;
         }
-        sideRendered(side,STATE[side]);
+        availableDecks(side,entry?.key||key);
+        if(retained.has(st)||changedPreset||lostEmpty||(editing&&id&&entry?.key!==key)){
+          retained.add(st);
+          const select=by(side+'-preset'),option=new Option('직접 편성 유지','',true,true);
+          option.disabled=true;
+          select.add(option,0);select.value='';
+        }
+        sideRendered(side,st);
       }
       if(!fresh)renderAccess();
     }
