@@ -6,7 +6,7 @@ const battlePage=(()=>{
    return {sid:curr,decks:allDecks,pick:request,revision:sequence};
  }
  function send(){
-   if(!ready||page!=='simulator')return;
+   if(!ready||page!=='simulator'||curr===7)return;
    const app=frame.contentWindow?.StrategyBattle;
    if(!app)return;
    app.receive(snapshot());
@@ -15,7 +15,7 @@ const battlePage=(()=>{
    request=null;
  }
  function render(){
-   const on=page==='simulator';
+   const on=page==='simulator'&&curr!==7;
    document.body.classList.toggle('in-arena',on);
    if(frame)frame.hidden=!on;
    if(!on)return;

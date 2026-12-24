@@ -19,11 +19,11 @@ const atlas=(()=>{
  const first=n=>seasonsByName.get(n)?.[0];
  const available=(n,sid)=>seasonal.has(n)?seasonsByName.get(n).includes(sid):first(n)<=sid;
  const context=(n,sid)=>available(n,sid)?sid:first(n)||sid;
- const special=n=>/^영\(影\)/.test(n)?'그림자':n.startsWith('반·')?'반대':n.startsWith('연의·')?'연의':'진영';
+ const special=n=>skills[n]?.bond?'인연':/^영\(影\)/.test(n)?'그림자':n.startsWith('반·')?'반대':n.startsWith('연의·')?'연의':'진영';
  const family=n=>skills[n].owners.length?'고유':seasonal.has(n)?special(n):'학습';
  const seasonText=n=>seasonal.has(n)?'시즌 '+seasonsByName.get(n).join('·')+' 한정':'시즌 '+first(n)+'부터';
  const troopIcon={'방패병':'shield','궁병':'bow','창병':'spear','기병':'horse'};
- const provenance=v=>v.source==='해외판 기반 예상'?'해외판 참고':v.source==='원본 전법 참고'?'원본 참고':'';
+ const provenance=v=>v.tw?'대만판 W5':v.source==='해외판 기반 예상'?'해외판 참고':v.source==='원본 전법 참고'?'원본 참고':'';
  const tag=(text,cls='')=>`<span class="at-tag ${cls}">${h(text)}</span>`;
  const troop=t=>`<span class="at-troop">${troopIcon[t]?ic(troopIcon[t],15):''}${h(t)}</span>`;
  const unique=ls=>[...new Set(ls.filter(Boolean))];
@@ -56,7 +56,7 @@ const atlas=(()=>{
  const isHeroes=()=>page==='heroes';
  function catalog(){
    const hero=isHeroes();
-   return `<div class="wrap inner-page at-catalog">${subtitle(hero?'무장 도감':'전법 도감',hero?'무장의 능력치와 성장치, 고유 전법, 전용 병법, 인연을 확인하세요.':'전법의 효과와 발동률을 확인하고 돌파 단계별 수치를 비교하세요.')}
+   return `<div class="wrap inner-page at-catalog">${subtitle(hero?'무장 도감':'전법 도감',curr===7?(hero?'신규 무장 두 명은 대만판 기준입니다. 이름을 눌러 고유 전법과 전용 병법을 확인하세요.':'신규 전법 7종은 대만판 기준입니다. 구분에서 인연을 선택하면 시즌 한정 전법만 볼 수 있습니다.'):hero?'무장의 능력치와 성장치, 고유 전법, 전용 병법, 인연을 확인하세요.':'전법의 효과와 발동률을 확인하고 돌파 단계별 수치를 비교하세요.')}
     <div class="filters">${field('quick',hero?'무장, 고유 전법, 병법, 인연 검색':'전법명, 효과, 보유 무장 검색')}<div id="buttons"></div></div>
     <div id="catalog"></div></div>`;
  }
@@ -65,8 +65,8 @@ const atlas=(()=>{
  }
  const haystack=(n,isHero)=>{
    const v=isHero?heroes[n]:skills[n];
-   return raw((isHero?[n,v.troop,v.faction,v.skill,...v.books.map(b=>b.name),...v.bonds.map(b=>b.name)]:
-    [n,family(n),v.type,v.trait,v.effect,...v.owners,...Object.keys(aliases).filter(k=>aliases[k]===n)]).join('|'));
+   return raw((isHero?[n,...(v.aliases||[]),v.troop,v.faction,v.skill,...v.books.map(b=>b.name),...v.bonds.map(b=>b.name)]:
+    [n,...(v.aliases||[]),v.bond,v.detail,family(n),v.type,v.trait,v.effect,...v.owners,...Object.keys(aliases).filter(k=>aliases[k]===n)]).join('|'));
  };
  function heroCard(n){
    const v=heroes[n],badge=seasonal.has(n)?'한정':first(n)===curr&&curr>1?'신규':'';
@@ -87,22 +87,22 @@ const atlas=(()=>{
    if(curr>1)options.push(['new','신규']);
    if(names.some(n=>seasonal.has(n)))options.push(['only','한정']);
    if(!hero)options.push(['table','돌파표']);
-   options.push(['indeck','편성 수록']);
+   if(curr!==7)options.push(['indeck','편성 수록']);
    const primary=hero?['위','촉','오','군']:unique(names.map(n=>skills[n].type)).sort();
-   const secondary=hero?Object.keys(troopIcon):unique(['학습','고유','진영','연의','그림자','반대'].filter(f=>names.some(n=>family(n)===f)));
+   const secondary=hero?Object.keys(troopIcon):unique(['학습','고유','진영','연의','그림자','반대','인연'].filter(f=>names.some(n=>family(n)===f)));
    const decks=allDecks.filter(d=>d.sid===curr);
    const shown=names.filter(n=>{
      const v=hero?heroes[n]:skills[n];
      if(groupFilter&&groupFilter!==(hero?v.faction:v.type))return false;
      if(second&&second!==(hero?v.troop:family(n)))return false;
      if(term&&!haystack(n,hero).includes(term))return false;
-     if(pageFilter==='new')return first(n)===curr&&!seasonal.has(n);
+     if(pageFilter==='new')return first(n)===curr&&(!seasonal.has(n)||!!skills[n]?.bond);
      if(pageFilter==='only')return seasonal.has(n);
      if(pageFilter==='table')return !!levels[n];
      if(pageFilter==='indeck')return decks.some(d=>uses(d,n));
      return true;
    });
-   const priority=n=>seasonal.has(n)?curr-.5:first(n);
+   const priority=n=>skills[n]?.bond?curr:seasonal.has(n)?curr-.5:first(n);
    shown.sort((a,b)=>Number(raw(b)===term)-Number(raw(a)===term)||Number(raw(b).includes(term))-Number(raw(a).includes(term))||priority(b)-priority(a)||(!hero&&skills[a].owners.length-skills[b].owners.length)||a.localeCompare(b,'ko'));
    $('#buttons').innerHTML=`<div class="at-selects">${select('group-select',hero?'모든 진영':'모든 유형',primary,groupFilter)}${select('at-select',hero?'모든 병종':'모든 구분',secondary,second)}</div>`+filters(options);
    $('#catalog').innerHTML=`<div class="found at-found" role="status"><span>총 <b>${shown.length}</b>${hero?'명':'종'}</span>
@@ -110,12 +110,19 @@ const atlas=(()=>{
     (shown.length?`<div class="${hero?'at-heroes':'at-skills'}">${shown.map(hero?heroCard:skillCard).join('')}</div>`:noResult('조건에 맞는 결과가 없습니다.'));
  }
  function search(term){
-   const ls=Object.keys(skills).filter(n=>raw(n).includes(term)||Object.keys(aliases).some(a=>aliases[a]===n&&raw(a).includes(term)));
+   const ls=Object.keys(skills).filter(n=>raw(n).includes(term)||skills[n].aliases?.some(a=>raw(a).includes(term))||Object.keys(aliases).some(a=>aliases[a]===n&&raw(a).includes(term)));
    ls.sort((a,b)=>Number(available(b,curr))-Number(available(a,curr))||a.length-b.length);
    return ls.length?`<h3>전법 ${ls.length}종</h3><div class="chips">${ls.map(n=>`<button data-ability="${h(n)}" data-sid="${available(n,curr)?curr:first(n)}">${h(n)}</button>`).join('')}</div>`:'';
  }
 
  function related(n,sid){
+   if(sid===7&&first(n)===7){
+     const v=heroes[n]||skills[n];
+     const k=heroes[n]?'roster':v.bond?'bonds':'tactics';
+     return `<div class="cb7-atlas"><span class="cb7-han" lang="zh-Hant">${h(v.tw)}</span>
+      <button data-sid="7" data-route="season/${k}">시즌 7 ${h(window.SAMGUK.fieldGuides[7].pages[k].title)} ${ic('right',14)}</button>
+      <button data-sid="7" data-route="season/teams">편성 예시 ${ic('right',14)}</button></div>`;
+   }
    const found=allDecks.filter(d=>uses(d,n)), here=found.filter(d=>d.sid===sid), other=found.filter(d=>d.sid!==sid);
    const content=here.length?here.map(compact).join(''):'<p class="hint">이번 시즌 티어덱에 수록된 편성이 없습니다.</p>';
    return `<h3>시즌 ${sid} 편성 <small>${here.length}개</small></h3>${content}${other.length?`<details class="at-more"><summary>다른 시즌 편성 ${other.length}개</summary>${other.map(compact).join('')}</details>`:''}`;
@@ -140,6 +147,7 @@ const atlas=(()=>{
     ${v.statLabel?`<div class="at-label">${h(v.statLabel)} 능력치 <span>레벨당 성장치</span></div>
      <div class="at-stats">${order.map(k=>`<div>${k}<b>${v.stats[k]??'―'}</b><small>${v.growth[k]!=null?'+'+v.growth[k].toFixed(2):'―'}</small></div>`).join('')}</div>`:'<p class="hint">기본 능력치 미확인</p>'}</div>
    </div>${note(v)}
+   ${v.tw?`<div class="cb7-atlas"><span class="cb7-han" lang="zh-Hant">${h(v.tw)}</span><b>${h(v.role)} · ${h(v.focus)} 추천</b></div>`:''}
    <h3>고유 전법</h3>
    ${skill?`<button class="at-native" data-ability="${h(v.skill)}" data-sid="${sid}"><span class="at-row"><b>${h(v.skill)}</b>${tag(skill.type||'고유')}<strong>${h(skill.rate)}</strong>${ic('right',16)}</span>
    <span class="at-excerpt">${h(skill.effect||'효과 원문 미확인')}</span></button>`:'<p class="hint">고유 전법 미확인</p>'}
@@ -166,7 +174,7 @@ const atlas=(()=>{
    const baseName=n.replace(/^(영\(影\)|반|연의)·/,'');
    const variants=loaded(sid,false).filter(t=>t!==n&&t.replace(/^(영\(影\)|반|연의)·/,'')===baseName);
    return `<div class="at-line">${tag(family(n)+' 전법','at-type')}${[v.type,v.trait,v.level].filter(Boolean).map(k=>tag(k)).join('')}<small>${seasonText(n)}</small></div>
-    <div class="at-effect"><div class="at-row"><b>${ic('scroll',18)} ${v.source==='원본 전법 참고'?'원본 전법 효과':'전법 효과'}</b><strong>발동률 ${h(v.rate||'미확인')}</strong></div>${effect(v)}</div>
+    <div class="at-effect"><div class="at-row"><b>${ic('scroll',18)} ${v.source==='원본 전법 참고'?'원본 전법 효과':'전법 효과'}</b><strong>발동률 ${h(v.rate||'미확인')}</strong></div>${effect(v)}${v.detail?`<p class="at-desc">${h(v.detail)}</p>`:''}</div>
     ${note(v)}
     ${v.owners.length?`<div class="at-meta"><b>보유 무장</b><div class="at-members">${v.owners.map(m=>heroLink(m,sid)).join('')}</div></div>`:''}
     ${v.troops.length?`<div class="at-meta"><b>적합 병종</b><div class="at-line">${v.troops.map(troop).join('')}</div></div>`:''}
