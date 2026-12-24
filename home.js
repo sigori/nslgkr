@@ -42,7 +42,7 @@ const book=new Set();try{JSON.parse(localStorage.getItem('samguk.v1.saved')||'[]
 let curr=5, page='home', prevFocus=null, pageFilter='all',query='', backTo=null;
 const get=id=>seasons[id-1], sel=()=>get(curr);
 const base=(s,k)=>s[k].filter(x=>!s[k==='heroes'?'exclusiveHeroes':'exclusiveSkills'].includes(x));
-const label=s=>s.id>2?`시즌 ${s.id} · ${s.name}`:s.name;
+const label=s=>s.id>1?`시즌 ${s.id} · ${s.name}`:s.name;
 const crew=x=>x.heroes.map(y=>y.name).join(' · ');
 // Keep saved sheet values intact. Earlier seasons use the same placeholder.
 const deckBook=(sid,label)=>sid===5 && label.trim()==='장서각'?'소장 병법':label;
@@ -88,13 +88,13 @@ function guides(s){
  }).join('')}</div>`
 }
 function dynasty(s){
- const c=['','','','業鑄山河','南郡烽起','漢室隆盛','陳倉之圍'][s.id];
+ const c=['','','風雲再起','業鑄山河','南郡烽起','漢室隆盛','陳倉之圍'][s.id];
  return `<span class="season-word ${s.name.length>4?'long':''}">${s.name}</span>${c?`<span class="stamp" lang="zh-Hant">${c}</span>`:''}`
 }
 const pcard=(n,sid)=>`<button class="pcard" data-hero="${h(n)}"${sid?` data-sid="${atlas.context(n,sid)}"`:''}><span>${pic(n)}</span><b>${h(n)}</b></button>`;
 function home(){
  const s=sel();
- return `<div class="hero"><div class="wrap banner"><div class="lead"><button class="eyebrow" data-info="switch"><span></span>시즌 ${s.id}<i></i></button>
+ return `<div class="hero"><div class="wrap banner"><div class="lead"><button class="eyebrow" data-info="switch"><span></span>시즌 ${s.id}${s.id===6?' · 대만판 참고':''}<i></i></button>
  <h1>${dynasty(s)}</h1>
  <div class="lead-nums"><span>${s.id===1?'기본':'신규'} 무장 <b>${base(s,'heroes').length}</b>명</span><i></i><span>${s.id===1?'기본':'신규'} 전법 <b>${base(s,'skills').length}</b>종</span><i></i><span>티어덱 <b>${s.decks.length}</b>개</span></div>
  <div class="lead-btns"><button class="primary" data-page="season">시즌 가이드${ic('go',18)}</button><button class="secondary" data-page="${cardPacks.has(s.id)?'packs':'decks'}">${cardPacks.has(s.id)?ic('cards',19)+'카드팩 보기':ic('swords',19)+'티어덱 보기'}</button></div></div></div></div>
@@ -289,7 +289,7 @@ function backFn(){
 }
 function searchAll(q){
  const t=raw(q);const pl=$('#matches');
- if(!t){pl.innerHTML=`<p class="hint">추천 검색어</p><div class="chips">${[sel().heroes[0],sel().decks[0]?.name,sel().skills[0],'남만 방패','도개교','시즌 진행 일정'].filter(Boolean).map(x=>`<button data-word="${h(x)}">${h(x)}</button>`).join('')}</div>`;return}
+ if(!t){pl.innerHTML=`<p class="hint">추천 검색어</p><div class="chips">${[sel().heroes[0],sel().decks[0]?.name,sel().skills[0],'남만 방패','도개교','시즌 진행 일정','대만판','연의 사건'].filter(Boolean).map(x=>`<button data-word="${h(x)}">${h(x)}</button>`).join('')}</div>`;return}
  const ds=allDecks.filter(d=>hay(d).includes(t)).sort((a,b)=>Number(b.sid===curr)-Number(a.sid===curr));
  const hs=Object.keys(window.ATLAS.heroes).filter(n=>raw(n).includes(t)).sort((a,b)=>Number(atlas.available(b,curr))-Number(atlas.available(a,curr)));
  const extras=[['초반 개척 순서 개간 주력 2부대','초반 개척 순서','start',curr>=4?curr:5],['진창지위 막료 '+sheets.value('staff').items.map(x=>x.name).join(' '),'진창지위 막료','staff',6],['일차별 공존덱 공존안','일차별 공존덱','daily',5]].filter(([w])=>raw(w).includes(t));
@@ -307,7 +307,7 @@ function info(key,q=''){
   sheets.refresh('all');
   modal('통합 검색',field('globalQuery','무장, 전법, 덱, 카드팩, 공략 검색')+'<div id="matches"></div>','search','시즌 1–6');$('#globalQuery').value=q;return searchAll(q)
  }
- if(key==='about')return modal('자료 안내',`<p>전투 시뮬레이터는 이 기기에서 계산합니다. 일부 전법과 병법은 추정치나 미구현 효과가 있어 실제 전투와 차이가 날 수 있습니다. 시뮬레이션 결과는 실전 승률 집계에 포함되지 않습니다.</p><p>천하결전 전략실은 비공식 공략 사이트입니다. 시즌 1~6의 덱 편성과 시즌 5의 일차별 공존덱을 따로 모았습니다. 시즌 5 ‘${h(get(5).name)}’은 시트의 W3 탭과 연결됩니다. 같은 장수여도 출전 조건에 따라 구분합니다. 등급은 편성에 대한 평가이며 승률을 뜻하지 않습니다. 등급이 없는 편성은 별도 등급을 매기지 않았습니다.</p><p>시즌 5의 경기 구역, 난세의 봉화, 패업 결산과 연의 전법 명칭은 한국판 프리뷰를 따릅니다. 해외 서버의 일정과 수치는 따로 표시합니다. 시즌 1·2·4 가이드와 카드팩은 한국판 게임 화면을 기준으로 정리했습니다. 카드팩에는 금색 등급의 무장과 전법만 실었습니다. 시즌 5 카드 구성은 대만판 자료이며 한정팩 이름은 시즌 4 한국판, 신규 학습 전법 이름은 대만판 한자음을 사용했습니다. 상단 삽화는 AI로 제작했습니다.</p><p>티어덱과 시뮬레이터는 같은 편성 목록을 사용합니다. 관리자가 공개한 변경분은 원본 시트보다 우선합니다. 변경된 편성은 실시간으로 받고, 직접 조정한 모의전은 프리셋을 다시 선택할 때까지 유지합니다.</p><p>보고 있는 페이지의 원본 탭은 처음 열 때와 이후 15분마다 확인합니다. 확인 시각은 한국 시간 기준이며 원본 편집 시각과 다를 수 있습니다. 연결이 끊기면 최근에 확인한 자료를 표시합니다. 시즌 가이드 본문과 카드팩, 도감은 별도 자료입니다.</p><h3>자료와 저장 방식</h3><p>즐겨찾기, 최근에 확인한 시트와 공개 편성은 이 브라우저에 저장됩니다. 브라우저의 사이트 데이터를 지우면 함께 삭제됩니다. 편성과 모의전 결과는 계산 서버로 전송하지 않습니다.</p><p>이 홈페이지는 GitHub Pages에서 제공하며 편성 자료를 갱신할 때 Google Sheets에 접속합니다. 실전 통계에는 전투별 원본과 유저 이름을 포함하지 않습니다.</p><h3>도감의 자료 기준</h3><p>시즌별 목록에는 해당 시즌까지 등장한 항목과 해당 시즌의 한정 항목이 표시됩니다. 통합 검색은 모든 시즌을 조회합니다. 장품 무장의 고유 전법은 일반형을 기준으로 안내합니다.</p><p>한국판 카드와 해외판 참고 자료를 구분했습니다. 무장마다 기록된 레벨이 다르므로 능력치를 비교할 때 기준 레벨을 먼저 확인하세요. 전법 효과는 해당 카드에 표시된 단계 기준입니다. 돌파표에서 굵은 숫자는 실측값, ≈ 기호는 계산값입니다. 단계를 선택하면 해당 열만 강조되고 본문 수치는 그대로 유지됩니다.</p>${sheets.dashboard()}<button class="out" data-guide="sources">${h(get(5).name)} 가이드 출처 ${ic('right',16)}</button><br><a class="out" href="https://newslg.biligames.com/news/#news_detail_id=181789724882900186" target="_blank" rel="noopener">대만 공식 카드팩 공지 ${ic('link',15)}</a>`,'article','천하결전 전략실')
+ if(key==='about')return modal('자료 안내',`<p>전투 시뮬레이터는 이 기기에서 계산합니다. 일부 전법과 병법은 추정치나 미구현 효과가 있어 실제 전투와 차이가 날 수 있습니다. 시뮬레이션 결과는 실전 승률 집계에 포함되지 않습니다.</p><p>천하결전 전략실은 비공식 공략 사이트입니다. 시즌 1~6의 덱 편성과 시즌 5의 일차별 공존덱을 따로 모았습니다. 시즌 5 ‘${h(get(5).name)}’은 시트의 W3 탭과 연결됩니다. 같은 장수여도 출전 조건에 따라 구분합니다. 등급은 편성에 대한 평가이며 승률을 뜻하지 않습니다. 등급이 없는 편성은 별도 등급을 매기지 않았습니다.</p><p>시즌 5의 경기 구역, 난세의 봉화, 패업 결산과 연의 전법 명칭은 한국판 프리뷰를 따릅니다. 해외 서버의 일정과 수치는 따로 표시합니다. 시즌 1·2·4의 카드팩과 주요 정보는 한국판 게임 화면을 바탕으로 정리했습니다. 한국 공식 공략소와 카페의 소개를 추가하고 대만판 자료는 구분해 표시했습니다. 진창지위는 대만판을 기준으로 안내합니다. 카드팩에는 금색 등급의 무장과 전법만 실었습니다. 시즌 5 카드 구성은 대만판 자료이며 한정팩 이름은 시즌 4 한국판, 신규 학습 전법 이름은 대만판 한자음을 사용했습니다. 상단 삽화는 AI로 제작했습니다.</p><p>티어덱과 시뮬레이터는 같은 편성 목록을 사용합니다. 관리자가 공개한 변경분은 원본 시트보다 우선합니다. 변경된 편성은 실시간으로 받고, 직접 조정한 모의전은 프리셋을 다시 선택할 때까지 유지합니다.</p><p>보고 있는 페이지의 원본 탭은 처음 열 때와 이후 15분마다 확인합니다. 확인 시각은 한국 시간 기준이며 원본 편집 시각과 다를 수 있습니다. 연결이 끊기면 최근에 확인한 자료를 표시합니다. 시즌 가이드 본문과 카드팩, 도감은 별도 자료입니다.</p><h3>자료와 저장 방식</h3><p>즐겨찾기, 최근에 확인한 시트와 공개 편성은 이 브라우저에 저장됩니다. 브라우저의 사이트 데이터를 지우면 함께 삭제됩니다. 편성과 모의전 결과는 계산 서버로 전송하지 않습니다.</p><p>이 홈페이지는 GitHub Pages에서 제공하며 편성 자료를 갱신할 때 Google Sheets에 접속합니다. 실전 통계에는 전투별 원본과 유저 이름을 포함하지 않습니다.</p><h3>도감의 자료 기준</h3><p>시즌별 목록에는 해당 시즌까지 등장한 항목과 해당 시즌의 한정 항목이 표시됩니다. 통합 검색은 모든 시즌을 조회합니다. 장품 무장의 고유 전법은 일반형을 기준으로 안내합니다.</p><p>한국판 카드와 해외판 참고 자료를 구분했습니다. 무장마다 기록된 레벨이 다르므로 능력치를 비교할 때 기준 레벨을 먼저 확인하세요. 전법 효과는 해당 카드에 표시된 단계 기준입니다. 돌파표에서 굵은 숫자는 실측값, ≈ 기호는 계산값입니다. 단계를 선택하면 해당 열만 강조되고 본문 수치는 그대로 유지됩니다.</p>${sheets.dashboard()}<button class="out" data-guide="sources">${h(get(5).name)} 가이드 출처 ${ic('right',16)}</button><br><a class="out" href="https://newslg.biligames.com/news/#news_detail_id=181789724882900186" target="_blank" rel="noopener">대만 공식 카드팩 공지 ${ic('link',15)}</a>`,'article','천하결전 전략실')
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const a=b.dataset;

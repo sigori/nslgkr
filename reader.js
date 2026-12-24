@@ -1,4 +1,39 @@
 'use strict';
+// Edition names are shown separately from stable sheet keys and season numbers.
+const seasonEdition=(()=>{
+  const {listing,refs}=window.SAMGUK.editions;
+  const edition=(sid)=>listing[sid-1];
+  const alias=(sid,t)=>[edition(sid)[0],edition(sid)[1],edition(sid)[2],edition(sid)[4],'시즌 '+sid].some(s=>raw(s).includes(t));
+  function tag(sid,isTW){
+    return sid===6||isTW?`<span class="ed-badge">대만판 ${h(edition(sid)[0])}${sid===6?' · 참고':''}</span>`:'';
+  }
+  function line(sid){
+    const [code,,name]=edition(sid);
+    return `<nav class="ed-short" aria-label="같은 시즌의 대만 자료">
+      <span><span class="ed-label">대만판</span> <strong lang="zh-Hant">${h(code)} · ${h(name)}</strong></span>
+      <button data-sid="${sid}" data-route="season/taiwan">${sid===6?'시즌 비교':'한국판과 비교'} ${ic('right',15)}</button></nav>`;
+  }
+  function matrix(sid){
+    const row=([code,kr,tw,tip],i)=>`<button type="button" data-sid="${i+1}" data-route="season/taiwan">
+      <span class="ed-id">${h(code)}</span><span><b>${h(kr)} <small lang="zh-Hant">${h(tw)}</small></b><span>${h(tip)}</span></span>${ic('right',16)}</button>`;
+    return `<nav class="ed-list" aria-label="시즌별 한국판과 대만판 비교">
+      <h2>다른 시즌 비교</h2><p>현재 대만 공략소의 분류입니다. 진창지위는 대만판 기준으로 정리했습니다.</p>
+      <div>${listing.map((r,i)=>i+1===sid?'':row(r,i)).join('')}</div></nav>`;
+  }
+  function footer(sid,page){
+    const ids=page.refs||[];
+    const entry=key=>{
+      const [from,title,url]=refs[key];
+      if(!url.startsWith('https://'))return '';
+      return `<a href="${h(url)}" target="_blank" rel="noopener noreferrer"><span>${h(from)}</span>${h(title)} ${ic('link',13)}</a>`;
+    };
+    const desc=page.edition==='tw'||sid===6?'대만판 참고 자료':ids.length?'참고 자료':'한국판 게임 내 안내';
+    return `<footer class="ed-sources"><div class="fg-source">${ic('book',16)} ${desc} · 2026년 12월 기준</div>
+      ${ids.length?`<div class="ed-links">${ids.map(entry).join('')}</div>`:''}</footer>`;
+  }
+  return {alias,tag,line,matrix,footer};
+})();
+
 const seasonReader=(()=>{
   const chapters=window.SEASON_GUIDE;
   const seasonName=window.SAMGUK.seasons.find(s=>s.id===5).name;
@@ -8,7 +43,7 @@ const seasonReader=(()=>{
     ['동맹과 황성','shield',['siege','outer','palace','fire','plans']],
     ['성장과 보상','scroll',['growth','rewards','generals','skills']],
     ['부대 편성','swords',['matchups','teams','coexist']],
-    ['참고 자료','book',['sources']]
+    ['참고 자료','book',['taiwan','sources']]
   ];
   const key=()=>location.hash.split('/')[2];
   const current=()=>index.get(key())||chapters[0];
@@ -62,7 +97,8 @@ const seasonReader=(()=>{
     if(b)modal(h(b.title),`<img class="picture" src="./assets/${b.src}" alt="${h(b.title)}"><p>${h(b.text)}</p>`,'rg-zoom',seasonName+' · '+current().title)
   }
   const before={
-    overview:()=>`<div class="rg-start">${[['timeline','calendar','1~16일 차 일정'],['palace','shield','황성 공략'],['teams','swords','덱 22개 평가']].map(([id,icon,title])=>`<button data-guide="${id}">${ic(icon,21)}${title}${ic('right',15)}</button>`).join('')}</div>${window.SheetGuide.links(5)}<h2>두 진영의 진군 경로</h2>`,
+    taiwan:()=>shortcuts(['timeline','fire','skills','rewards']),
+    overview:()=>`${seasonEdition.line(5)}<div class="rg-start">${[['timeline','calendar','1~16일 차 일정'],['palace','shield','황성 공략'],['teams','swords','덱 22개 평가']].map(([id,icon,title])=>`<button data-guide="${id}">${ic(icon,21)}${title}${ic('right',15)}</button>`).join('')}</div>${window.SheetGuide.links(5)}<h2>두 진영의 진군 경로</h2>`,
     timeline:()=>`<nav class="rg-calendar" aria-label="일차 바로가기">${Array.from({length:16},(_,i)=>`<button data-guide="timeline/day-${i+1}" aria-label="${i+1}일 차로 이동" class="${[6,8,10].includes(i+1)?'gate':''}">${i+1}</button>`).join('')}</nav><div class="rg-caption"><strong>한국판 · 6일 차 13시</strong> 경기 관문 개방 <small>8·10일 차 내성 관문은 대만 현지 시각</small></div>`,
     palace:()=>shortcuts(['fire','outer','plans']),
     growth:()=>shortcuts(['skills','plans','timeline']),
@@ -75,6 +111,7 @@ const seasonReader=(()=>{
     matchups:()=>shortcuts(['teams','coexist'])
   };
   const after={
+    taiwan:()=>seasonEdition.matrix(5),
     overview:()=>`<h2>신규 무장과 전법</h2>${gridHeroes(base(sel(),'heroes'))}${shortcuts(['generals','skills'])}`,
     generals:()=>`<h2>시즌 한정 무장</h2>${gridHeroes(sel().exclusiveHeroes)}<h2>신규 학습 전법</h2>${listSkills(base(sel(),'skills'))}<p class="hint">연의 전법 이름은 한국판 프리뷰를 따릅니다. 신규 학습 전법 7종은 대만판 명칭을 한자음으로 옮겼습니다.</p>${shortcuts(['skills'])}`,
     skills:()=>`<h2>시즌 한정 전법</h2>${listSkills(sel().exclusiveSkills)}<div class="rg-links"><button data-page="packs">패업 카드팩 보기${ic('right',16)}</button></div>`,
@@ -93,7 +130,7 @@ const seasonReader=(()=>{
           <h1 id="rg-title" tabindex="-1">${h(c.headline)}</h1><p>${h(c.lead)}</p></header>
         <div class="rg-content">
           ${before[c.id]?.()||''}${c.blocks.map(block).join('')}${after[c.id]?.()||''}
-          ${c.refs.length?`<div class="rg-cite"><span>참고 자료</span>${c.refs.map(r=>`<button data-guide="sources/ref-${r}" title="${h(index.get('sources').blocks[1].items[r-1].title)}">${r===16?'한국판 프리뷰':num(r)}</button>`).join('')}${go(index.get('sources'),'','출처 보기')}</div>`:''}
+          ${c.refs.length?`<div class="rg-cite"><span>참고 자료</span>${c.refs.map(r=>`<button data-guide="sources/ref-${r}" title="${h(index.get('sources').blocks[1].items[r-1].title)}">${r===16?'한국판 프리뷰':r===17?'공식 카페':num(r)}</button>`).join('')}${go(index.get('sources'),'','출처 보기')}</div>`:''}
         </div>
         <nav class="rg-turn" aria-label="가이드 이동">${prev?`<button data-guide="${prev.id}">${ic('back',17)}<span><small>이전</small>${h(prev.title)}</span></button>`:'<button data-page="home">'+ic('back',17)+'홈으로</button>'}
         <button data-info="toc" aria-label="전체 목차">${ic('book',19)}</button>
@@ -114,7 +151,7 @@ const seasonReader=(()=>{
   }
   function search(t){
     const flatten=value=>Array.isArray(value)?value.map(flatten).join('|'):value&&typeof value==='object'?flatten(Object.values(value)):String(value);
-    const hits=chapters.filter(c=>raw([c.title,c.headline,c.lead,...c.blocks.map(b=>b.type==='days'?b.rows.map(([n,...fields])=>[n+'일 차',...fields].join('|')).join('|'):[b.text,b.title,b.name,flatten(b.labels||[]),flatten(b.steps||b.rows||b.sides||[])].join('|'))].join('|')).includes(t));
+    const hits=chapters.filter(c=>(c.id==='taiwan' && seasonEdition.alias(5,t))||raw([...(c.aliases||[]),c.title,c.headline,c.lead,...c.blocks.map(b=>b.type==='days'?b.rows.map(([n,...fields])=>[n+'일 차',...fields].join('|')).join('|'):[b.text,b.title,b.name,flatten(b.labels||[]),flatten(b.steps||b.rows||b.sides||[])].join('|'))].join('|')).includes(t));
     return hits.length?`<h3>${h(seasonName)} 가이드</h3><div class="rg-links">${hits.map(c=>go(c)).join('')}</div>`:'';
   }
   return {page,menu,sync,image,search,table};
@@ -151,12 +188,13 @@ const fieldGuide=(()=>{
       <div class="rg-phone"><button data-info="toc">${ic('book',18)}목차${ic('down',16)}</button><span>${num(i+1)} &nbsp; ${pageName(id)}</span><button ${route('overview')} aria-label="시즌 개요로 이동">${ic('flag',18)}</button></div>
       <article class="rg-paper fg-${id}" aria-labelledby="rg-title">
         <header class="rg-head"><div>${h(label(sel()))}<span>/</span>${num(i+1)} &nbsp;${pageName(id)}</div>
-        <h1 id="rg-title" tabindex="-1">${h(c.headline)}</h1><p>${h(c.lead)}</p></header>
+        ${seasonEdition.tag(curr,c.edition==='tw')}<h1 id="rg-title" tabindex="-1">${h(c.headline)}</h1><p>${h(c.lead)}</p></header>
         <div class="rg-content">
-          ${id==='overview'?window.SheetGuide.links(curr):''}
+          ${id==='overview'?seasonEdition.line(curr)+window.SheetGuide.links(curr):''}
           ${c.filter?filterBar(c):''}
           ${c.blocks.map((b,i)=>`<section class="fg-block" id="fg-b${i}" tabindex="-1">${block(b)}</section>`).join('')}
-          <div class="fg-source">${ic('book',16)} 한국판 게임 내 안내 · 2026년 12월 기준</div>
+          ${id==='taiwan'?seasonEdition.matrix(curr):''}
+          ${seasonEdition.footer(curr,c)}
         </div>
         <nav class="rg-turn" aria-label="가이드 이동">
           ${prev?`<button ${route(prev)}>${ic('back',17)}<span><small>이전</small>${pageName(prev)}</span></button>`:`<button data-page="home">${ic('back',17)}홈으로</button>`}
@@ -202,6 +240,29 @@ const fieldGuide=(()=>{
     const counts=[rank,capital*30,start*10,resource*10];
     out.innerHTML=`<span>추가 패업 정원<small>${counts.join(' + ')}명</small></span><strong>${counts.reduce((a,b)=>a+b,0)}명</strong>`;
   }
+  // Count only additional W4 places, outside the existing S1 ranking calculator.
+  const gains=[['1레벨 자원 지역 주부',10],['중심 지역 18레벨 성지',20],['중심 지역 16레벨 성지',5]];
+  const held=[0,0,0];
+  const sumHeld=()=>held.reduce((sum,value,i)=>sum+value*gains[i][1],0);
+  function holdings(title){
+    return `<h2>${h(title)}</h2><div class="fg-quota ed-count">
+      ${gains.map(([name,n],i)=>`<label><span>${h(name)} <small>한 곳당 ${n}명</small></span>
+        <input type="number" aria-label="${h(name)} 보유 수" data-held="${i}" min="0" step="1" inputmode="numeric" value="${held[i]}"></label>`).join('')}
+      <output aria-live="polite" id="ed-gain"><span>추가 패업 정원<small>대만 W4 · 성지 보너스만 합산</small></span><strong>${sumHeld()}명</strong></output>
+    </div>`;
+  }
+  document.addEventListener('input',e=>{
+    if(!e.target.matches('.ed-count [data-held]'))return;
+    const inputs=[...document.querySelectorAll('.ed-count [data-held]')];
+    let valid=true;
+    inputs.forEach((input,i)=>{
+      const n=Number(input.value);
+      const ok=input.validity.valid && Number.isSafeInteger(n*100) && Number.isInteger(n) && n>=0;
+      input.setAttribute('aria-invalid',String(!ok));
+      if(ok)held[i]=n;else valid=false;
+    });
+    $('#ed-gain strong').textContent=valid?sumHeld()+'명':'0 이상 정수 입력';
+  });
   function calculator(){
     const choose=(id,title,choices)=>`<label>${title}<select data-fg-quota="${id}">${limits[id].map((val,i)=>`<option value="${val}" ${quota[id]===val?'selected':''}>${choices?choices[i]:val+'곳'}</option>`).join('')}</select></label>`;
     return `<div class="fg-quota">${choose('rank','패업 점수 순위',['1위 · 등극','2위 · 격돌','3위 · 격돌','순위 가산 없음'])}${choose('capital','사직 점령',['미점령','점령'])}
@@ -315,6 +376,7 @@ const fieldGuide=(()=>{
       case 'note':return `<aside class="rg-note"><h3>${h(b.title)}</h3><p>${h(b.text)}</p></aside>`;
       case 'roster':return intro(sel())+`<button data-page="decks" class="primary full">시즌 ${curr} 티어덱 보기 ${ic('go',18)}</button>`;
       case 'quota':return calculator();
+      case 'holdings':return holdings(b.title);
       case 'jobs':return jobs();
       case 'series':return series(b.items);
       case 'links':return links(b.items);
@@ -332,7 +394,7 @@ const fieldGuide=(()=>{
       const add=(id,name)=>hits.push(`<button ${route(id,sid)}>${h(name)}${ic('right',14)}</button>`);
       for(const id of keys(g)){
         const c=g.pages[id];
-        if(includes([c.title,c.headline,c.lead])){add(id,c.title);continue}
+        if((id==='taiwan'&&seasonEdition.alias(sid,t))||includes([c.title,c.headline,c.lead,c.aliases])){add(id,c.title);continue}
         c.blocks.forEach(({type,title,text,items,rows},i)=>{
           if(type==='battles')items.forEach(x=>{
             if(includes([x.chapter+'장',x.rule,x.reward,x.teams]))add(id+'/c'+x.chapter,c.title+' '+x.chapter+'장');
