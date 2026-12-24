@@ -123,7 +123,7 @@ const atlas=(()=>{
  function packs(n,sid,kind){
    const list=cardPacks.containing(n,sid,kind);
    if(!list.length)return '';
-   return `<h3>시즌 ${sid} 카드팩 <small>${sid===4?'한국판':'대만판'}</small></h3><div class="chips">${list.map(([id,title])=>`<button data-pack="${id}">${h(title)}</button>`).join('')}</div>`;
+   return `<h3>시즌 ${sid} 카드팩 <small>${sid===5?'대만판':'한국판'}</small></h3><div class="chips">${list.map(([id,title])=>`<button data-pack="${id}">${h(title)}</button>`).join('')}</div>`;
  }
  function heroLink(n,sid,current=''){
    if(n===current||!Object.hasOwn(heroes,n))return `<span>${h(n)}</span>`;

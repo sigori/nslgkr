@@ -57,3 +57,22 @@
 }
 @media(min-width:661px) and (max-width:780px){.kr-mini b{font-size:12px}}
 @media(max-width:360px){.kr-detail .kr-cards,.kr-preview{gap:4px}.kr-mini b,.kr-face b{font-size:11px}.pack-seasons button{font-size:14px}}
+
+/* Pack contents from the Korean S1 and S2 lists. */
+.pack-seasons button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px}
+.pack-seasons button span{font-size:16px;font-weight:680;margin:0}
+.pack-seasons button small{font-size:14px;font-weight:545}
+.fg-preview .kr-mini img{position:absolute;width:135%;top:-10%;left:-17.5%}
+.fg-preview .kr-mini b{z-index:1}
+.fg-preview .ss-fallback{display:none}
+.fg-pack-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
+.fg-pack-skills span,.fg-pack-stage{display:flex;align-items:center;justify-content:center;color:#514126;background:#faf4e6;border-radius:6px;min-height:37px;font-size:14.5px;line-height:1.25;font-weight:620;padding:6px 5px}
+.fg-pack-stage{gap:7px;margin:12px 0 20px;padding-inline:12px;color:#155449;background:#f2f7f4}
+.fg-pack-stage:hover{background:#e0eee8}
+.pack-page .pack .fg-stage{font-size:14px;font-weight:530;display:block;color:#536a61;margin:-10px 0 12px}
+.fg-local-skills span{font-size:15px}
+@media(max-width:700px){
+ .pack-seasons button small{display:none}
+ .pack-seasons button span{font-size:15px}
+ .fg-pack-skills span{font-size:14px}
+}
