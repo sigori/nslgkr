@@ -48,7 +48,8 @@ const label=s=>s.id>1?`시즌 ${s.id} · ${s.name}`:s.name;
 // A dated directory. One record per opening/settlement group, even across regions.
 const worldBook=(()=>{
   const book=window.SAMGUK.world;
-  const {regions,areas,cycles,rows,planned,refs,mainland}=book;
+  const {regions,areas,cycles,rows,planned,refs,mainland,cohorts=[]}=book;
+  const clockTime=(zone,kr=11)=>String(kr+book.zones[zone][1]-book.zones.kr[1]).padStart(2,'0')+':00';
   const tcRegions=['tw','hk','mo','sg','my'];
   const count=list=>list.reduce((n,r)=>n+r.codes.length,0);
   const fmt=d=>d?d.slice(5).replace('-','.'):null;
@@ -135,6 +136,13 @@ const worldBook=(()=>{
       else if(['as','tc','kr','vn','번체권'].includes(key)){suffix='/all/'+(key==='번체권'?'TC':key.toUpperCase());caption=areas[suffix.split('/')[2]]+' 서버';}
       else if(ids.length&&selected.length===1){suffix='/'+selected[0].season;caption=pretty(selected[0])+' · '+labelFor(selected[0].season);}
     }else if(['중국','중국본토','w15'].includes(key)){suffix='/cn';caption='중국 본토 시즌 전환';}
+    if(!caption&&containsNumber){
+      const previous=cohorts.find(x=>x.former.some(c=>[c,'TC'+c].some(v=>compact(v)===key)));
+      if(previous){
+        suffix='/'+previous.season+'/TC';
+        caption='번체권 이전 번호 · '+labelFor(previous.season)+' '+previous.batch+'차';
+      }
+    }
     if(!caption&&!headline)return '';
     return `<button class="ss-go" data-sid="${curr}" data-route="season/servers${h(suffix)}">${ic('world',17)}${h(caption||'시즌별 서버 현황')}${ic('right',15)}</button>`;
   }
@@ -198,7 +206,8 @@ const worldBook=(()=>{
   function detail(r,hour,nowDay){
     const next=r.cycle?cycles[r.cycle]:null;
     const isDue=next&&nextTime(next.open)!=='예정';
-    const start=r.start?`<time datetime="${r.start}">${fmt(r.start)} <small>${hour}</small></time>`:'<span class="ws-dim">미확인</span>';
+    const opened=clockTime($('#ws-clock').value,r.startKst);
+    const start=r.start?`<time datetime="${r.start}">${fmt(r.start)} <small>${opened}</small></time>`:'<span class="ws-dim">미확인</span>';
     const closed=next?`<time datetime="${next.close}">${fmt(next.close)} <small>${hour}</small></time>`:'<span class="ws-dim">미공개</span>';
     const schedule=next?`<time datetime="${next.open}">${fmt(next.open)}</time> · ${labelFor(r.to)}${isDue?' (예정일 경과)':''}`:'일정 미공개';
     const elapsed=r.start?Math.round((nowDay-Date.parse(r.start+'T00:00:00Z'))/86400000)+1:0;
@@ -212,7 +221,7 @@ const worldBook=(()=>{
       </summary>
       <div class="ws-detail">
         ${r.codes.length>1?`<div class="ws-ids">${r.codes.map(id=>`<span>${id}</span>`).join('')}</div>`:''}
-        ${r.start?`<p><b>개설</b> · ${day(r.start)} ${hour}</p>`:''}
+        ${r.start?`<p><b>개설</b> · ${day(r.start)} ${opened}</p>`:''}
         ${r.screen?`<p><b>한국판 서버 선택 화면</b> · ${fmt(book.checked)} 확인${elapsed?' · 확인일 기준 '+elapsed+'일 차':''}</p>`:''}
         ${r.note?`<p>${h(r.note)}</p>`:''}
         ${next?`<p>${day(next.close)} ${hour} 정산 후 ${day(next.open)} ${hour}에 ${labelFor(r.to)} 전환 예정${isDue?'이었습니다. 새 번호는 재확인이 필요합니다.':'입니다.'}</p>`:''}
@@ -225,8 +234,8 @@ const worldBook=(()=>{
     for(const r of newOnes)groups.push({open:r.start,to:r.season,rows:[r],new:true});
     for(const r of records){
       const {open,close}=cycles[r.cycle];
-      let g=groups.find(x=>!x.new&&x.open===open&&x.to===r.to);
-      if(!g){g={open,close,to:r.to,rows:[]};groups.push(g);}
+      let g=groups.find(x=>!x.new&&x.cycle===r.cycle&&x.to===r.to);
+      if(!g){g={open,close,cycle:r.cycle,to:r.to,rows:[]};groups.push(g);}
       g.rows.push(r);
     }
     return groups.sort((a,b)=>a.open.localeCompare(b.open)||a.to-b.to);
@@ -235,7 +244,7 @@ const worldBook=(()=>{
     const groups=eventGroups(records,newOnes);
     return `<section id="ws-plans" tabindex="-1" class="ws-plans">
       <h2>${ic('calendar',20)}개설·전환 일정</h2>
-      <p>선택한 서버가 어느 시즌으로 이동하는지 보여 줍니다. 표시된 개수는 전환 전 서버 수입니다.</p>
+      <p>전환 전 서버 기준입니다. 같은 날짜에 같은 시즌으로 이동해도 배정되는 전장은 다를 수 있습니다.</p>
       ${groups.length?groups.map(g=>{
        const list=concise(g.rows),next=nextTime(g.open);
        const sourcesForGroup=[...new Set(g.rows.flatMap(x=>x.refs))];
@@ -256,11 +265,32 @@ const worldBook=(()=>{
       }).join(''):'<div class="ws-blank">이 조건에서 확인된 개설·전환 일정이 없습니다.</div>'}
     </section>`;
   }
+  function historyFor(sid,region,term,hour){
+    const selected=cohorts.filter(g=>(!sid||g.season===sid)&&matchesRegion(g,region)&&match({...g,codes:g.former},term));
+    if(!selected.length)return '';
+    return `<section class="ws-plans ws-history" aria-label="번체권 시즌 전환 이력">
+      <h2>${ic('calendar',20)}번체권 시즌 전환 이력</h2>
+      <p>공식 공지의 이전 서버 번호를 표시합니다. 현재 서버 수에는 새 번호를 확인한 경우만 포함합니다.</p>
+      ${selected.map(g=>`<details class="ws-plan" data-previous="${g.former.join(' ')}">
+        <summary>
+          <span class="ws-due"><b>${day(g.start)} ${hour}</b><small>시즌 ${g.season} · ${g.batch}차</small></span>
+          <span class="ws-dest"><b>${h(labelFor(g.season))}</b><small>전환 후 시즌</small></span>
+          <span class="ws-orig"><small>이전 번호</small>${concise([{area:g.area,codes:g.former}]).map(code=>`<b>${h(code)}</b>`).join('')}</span>
+          ${ic('down',16)}
+        </summary>
+        <div class="ws-detail">
+          <p>이전 서버 ${g.former.map(h).join(' · ')}가 ${h(labelFor(g.season))} 시즌에 함께 진입했습니다.</p>
+          ${sources(g.refs)}
+        </div>
+      </details>`).join('')}
+    </section>`;
+  }
   function list({sync=false}={}){
     if(!$('#ws-output'))return;
     const term=compact($('#ws-q').value);
     const sid=Number($('#ws-season').value),region=$('#ws-region').value;
-    const zone=$('#ws-clock').value,hour=String(book.zones[zone][1]).padStart(2,'0')+':00';
+    const zone=$('#ws-clock').value,hour=clockTime(zone);
+    const historyBlock=historyFor(sid,region,term,hour);
     const matchSet=items=>items.filter(r=>matchesRegion(r,region)&&match(r,term)).map(r=>codesOf(r,term));
     const permitted=matchSet(rows);
     const timeline=permitted.filter(r=>r.to&&(!sid||sid===r.to||sid===r.season));
@@ -275,7 +305,7 @@ const worldBook=(()=>{
       if(location.hash!==url)history.replaceState(null,'',url);
     }
     const screenTag=status()==='진행'?'진행 서버':'확인 당시 진행 서버';
-    $('#ws-message').innerHTML=`${screenTag} <b>${total}개</b> · ${book.zones[zone][0]} 시각`;
+    $('#ws-message').innerHTML=!total&&historyBlock?`현재 번호 미확인 · ${book.zones[zone][0]} 시각`:`${screenTag} <b>${total}개</b> · ${book.zones[zone][0]} 시각`;
     const listTop=`<div class="ws-columns"><span>시즌</span><span>지역 · 서버 번호</span><span>개설일</span><span>정산 예정</span><span>다음 시즌</span><span></span></div>`;
     const body=seasons.map(s=>{
       const rr=current.filter(r=>r.season===s.id);
@@ -293,12 +323,12 @@ const worldBook=(()=>{
         <div>${rr.length?rr.map(r=>detail(r,hour,today)).join(''):waiting}</div>
       </section>`;
     }).join('');
-    const empty=!body?`<div class="ws-blank">${ic('search',21)}<b>조건에 맞는 서버가 없습니다.</b><span>공개 자료에서 확인한 번호만 표시합니다.</span><button type="button" data-ws-clear>전체 서버 보기</button></div>`:'';
+    const empty=historyBlock?'':!body?`<div class="ws-blank">${ic('search',21)}<b>조건에 맞는 서버가 없습니다.</b><span>공개 자료에서 확인한 번호만 표시합니다.</span><button type="button" data-ws-clear>전체 서버 보기</button></div>`:'';
     const special=region&&regionValid(region)?`<p class="ws-filterhint">${Object.hasOwn(regions,region)?
       regions[region]+'에서 이용할 수 있는 공용 서버'+(tcRegions.includes(region)?'와 번체권 서버':region==='kr'?'와 한국 서버':region==='vn'?'와 베트남 서버':'')+'를 표시합니다.':areas[region]+' 번호만 표시합니다.'}</p>`:'';
-    $('#ws-output').innerHTML=`${special}${body?listTop:''}${body||empty}
+    $('#ws-output').innerHTML=`${special}${body?listTop:''}${body||empty}${body?'':historyBlock}
       <div class="ws-note">${ic('book',15)}<span>서버 번호를 누르면 개별 번호와 출처를 볼 수 있습니다. 개설일은 2026년, 1월 일정은 2027년 기준입니다.</span></div>
-      ${plans(timeline,fresh,hour)}`;
+      ${plans(timeline,fresh,hour)}${body?historyBlock:''}`;
   }
   function sync(){
     document.title=(peek()[0]==='cn'?'중국 본토 서버 일정':'시즌별 서버 현황')+' | 천하결전 전략실';

@@ -9139,6 +9139,10 @@ window.SAMGUK = {
       "first": {
         "close": "2027-01-02",
         "open": "2027-01-09"
+      },
+      "vnFirst": {
+        "close": "2026-12-26",
+        "open": "2027-01-02"
       }
     },
     "rows": [
@@ -9237,19 +9241,186 @@ window.SAMGUK = {
         "season": 1,
         "area": "VN",
         "codes": [
-          "VN-008",
-          "VN-009",
-          "VN-010"
+          "VN-001",
+          "VN-002",
+          "VN-003",
+          "VN-004"
+        ],
+        "start": "2026-11-26",
+        "refs": [
+          "vnOpen1",
+          "vnFirst"
+        ],
+        "startKst": 12,
+        "cycle": "vnFirst",
+        "to": 2
+      },
+      {
+        "season": 1,
+        "area": "VN",
+        "codes": [
+          "VN-005"
         ],
         "start": null,
-        "to": 2,
-        "cycle": "first",
         "refs": [
+          "vnFirst"
+        ],
+        "cycle": "vnFirst",
+        "to": 2
+      },
+      {
+        "season": 1,
+        "area": "VN",
+        "codes": [
+          "VN-006"
+        ],
+        "start": "2026-11-29",
+        "refs": [
+          "vnOpen6",
+          "vnFirst"
+        ],
+        "startKst": 13,
+        "cycle": "vnFirst",
+        "to": 2
+      },
+      {
+        "season": 1,
+        "area": "VN",
+        "codes": [
+          "VN-007"
+        ],
+        "start": null,
+        "refs": [
+          "vnFirst"
+        ],
+        "cycle": "vnFirst",
+        "to": 2
+      },
+      {
+        "season": 1,
+        "area": "VN",
+        "codes": [
+          "VN-008"
+        ],
+        "start": "2026-12-06",
+        "refs": [
+          "vnOpen8",
           "vnS1",
           "vnJoin",
           "krS1"
         ],
-        "note": "국제 서버에 합류하는 베트남 서버 3곳입니다. 베트남 현지 개방 시각은 오전 9시입니다."
+        "startKst": 14,
+        "cycle": "first",
+        "to": 2,
+        "note": "VN-008~010은 1월 9일에 국제 서버로 전환합니다."
+      },
+      {
+        "season": 1,
+        "area": "VN",
+        "codes": [
+          "VN-009"
+        ],
+        "start": "2026-12-08",
+        "refs": [
+          "vnOpen9",
+          "vnS1",
+          "vnJoin",
+          "krS1"
+        ],
+        "startKst": 12,
+        "cycle": "first",
+        "to": 2,
+        "note": "VN-008~010은 1월 9일에 국제 서버로 전환합니다."
+      },
+      {
+        "season": 1,
+        "area": "VN",
+        "codes": [
+          "VN-010"
+        ],
+        "start": "2026-12-10",
+        "refs": [
+          "vnOpen10",
+          "vnS1",
+          "vnJoin",
+          "krS1"
+        ],
+        "startKst": 12,
+        "cycle": "first",
+        "to": 2,
+        "note": "VN-008~010은 1월 9일에 국제 서버로 전환합니다."
+      },
+      {
+        "season": 1,
+        "area": "VN",
+        "codes": [
+          "VN-011"
+        ],
+        "start": "2026-12-13",
+        "refs": [
+          "vnOpen11"
+        ],
+        "startKst": 12
+      },
+      {
+        "season": 1,
+        "area": "VN",
+        "codes": [
+          "VN-012"
+        ],
+        "start": "2026-12-15",
+        "refs": [
+          "vnOpen12"
+        ],
+        "startKst": 12
+      },
+      {
+        "season": 1,
+        "area": "VN",
+        "codes": [
+          "VN-013"
+        ],
+        "start": "2026-12-17",
+        "refs": [
+          "vnOpen13"
+        ],
+        "startKst": 12
+      },
+      {
+        "season": 1,
+        "area": "VN",
+        "codes": [
+          "VN-014"
+        ],
+        "start": "2026-12-20",
+        "refs": [
+          "vnOpen14"
+        ],
+        "startKst": 12
+      },
+      {
+        "season": 1,
+        "area": "VN",
+        "codes": [
+          "VN-015"
+        ],
+        "start": "2026-12-22",
+        "refs": [
+          "vnOpen15"
+        ],
+        "startKst": 12
+      },
+      {
+        "season": 1,
+        "area": "VN",
+        "codes": [
+          "VN-016"
+        ],
+        "start": "2026-12-24",
+        "refs": [
+          "vnOpen16"
+        ],
+        "startKst": 12
       },
       {
         "season": 2,
@@ -9634,7 +9805,162 @@ window.SAMGUK = {
         "중국 BLG 개설 후 첫날 기록",
         "https://www.taptap.cn/moment/882739545165006324?group_id=321868",
         "2026-12-17"
+      ],
+      "twPrior3": [
+        "번체판 공식 페이스북",
+        "천하의 패업 7차 전환 대상과 일정",
+        "https://www.facebook.com/photo.php?fbid=122177795054991094&set=pb.61579732839365.-2207520000&type=3",
+        "2026-11-27"
+      ],
+      "twPrior4": [
+        "번체판 공식 페이스북",
+        "남군의 봉화 4차 전환 대상과 일정",
+        "https://www.facebook.com/photo.php?fbid=122176986224991094&set=pb.61579732839365.-2207520000&type=3",
+        "2026-11-20"
+      ],
+      "twPrior5": [
+        "번체판 공식 페이스북",
+        "한실의 융성 2차 전환 대상과 일정",
+        "https://www.facebook.com/photo.php?fbid=122175302234991094&set=pb.61579732839365.-2207520000&type=3",
+        "2026-11-06"
+      ],
+      "twPrior6": [
+        "번체판 공식 페이스북",
+        "진창지위 1차 전환 대상과 일정",
+        "https://www.facebook.com/photo.php?fbid=122175302228991094&set=pb.61579732839365.-2207520000&type=3",
+        "2026-11-06"
+      ],
+      "vnFirst": [
+        "베트남 공식 페이스북",
+        "VN-001~007 정산과 시즌 2 시작",
+        "https://www.facebook.com/photo.php?fbid=122134609647458324&set=pb.61593749732738.-2207520000&type=3",
+        "2026-12-19"
+      ],
+      "vnOpen1": [
+        "베트남 공식 페이스북",
+        "VN-001~004 개설 안내",
+        "https://www.facebook.com/photo.php?fbid=122129381541458324&set=pb.61593749732738.-2207520000&type=3",
+        "2026-11-26"
+      ],
+      "vnOpen6": [
+        "베트남 공식 페이스북",
+        "VN-006 개설 안내",
+        "https://www.facebook.com/photo.php?fbid=122130035379458324&set=pb.61593749732738.-2207520000&type=3",
+        "2026-11-29"
+      ],
+      "vnOpen8": [
+        "베트남 공식 페이스북",
+        "VN-008 개설 안내",
+        "https://www.facebook.com/photo.php?fbid=122131553535458324&set=pb.61593749732738.-2207520000&type=3",
+        "2026-12-06"
+      ],
+      "vnOpen9": [
+        "베트남 공식 페이스북",
+        "VN-009 개설 안내",
+        "https://www.facebook.com/photo.php?fbid=122132054805458324&set=pb.61593749732738.-2207520000&type=3",
+        "2026-12-08"
+      ],
+      "vnOpen10": [
+        "베트남 공식 페이스북",
+        "VN-010 개설 안내",
+        "https://www.facebook.com/photo.php?fbid=122132545683458324&set=pb.61593749732738.-2207520000&type=3",
+        "2026-12-09"
+      ],
+      "vnOpen11": [
+        "베트남 공식 페이스북",
+        "VN-011 개설 안내",
+        "https://www.facebook.com/photo.php?fbid=122132985333458324&set=pb.61593749732738.-2207520000&type=3",
+        "2026-12-12"
+      ],
+      "vnOpen12": [
+        "베트남 공식 페이스북",
+        "VN-012 개설 안내",
+        "https://www.facebook.com/photo.php?fbid=122133585441458324&set=pb.61593749732738.-2207520000&type=3",
+        "2026-12-15"
+      ],
+      "vnOpen13": [
+        "베트남 공식 페이스북",
+        "VN-013 개설 안내",
+        "https://www.facebook.com/photo.php?fbid=122134251633458324&set=pb.61593749732738.-2207520000&type=3",
+        "2026-12-17"
+      ],
+      "vnOpen14": [
+        "베트남 공식 페이스북 · 확인일",
+        "VN-014 개설 안내",
+        "https://www.facebook.com/photo.php?fbid=122134516737458324&set=pb.61593749732738.-2207520000&type=3",
+        "2026-12-25"
+      ],
+      "vnOpen15": [
+        "베트남 공식 페이스북",
+        "VN-015 개설 안내",
+        "https://www.facebook.com/photo.php?fbid=122135249829458324&set=pb.61593749732738.-2207520000&type=3",
+        "2026-12-22"
+      ],
+      "vnOpen16": [
+        "베트남 공식 페이스북 · 확인일",
+        "VN-016 개설 안내",
+        "https://www.facebook.com/photo.php?fbid=122135720367458324&set=pb.61593749732738.-2207520000&type=3",
+        "2026-12-25"
       ]
-    }
+    },
+    "cohorts": [
+      {
+        "season": 3,
+        "area": "TC",
+        "start": "2026-12-12",
+        "batch": 7,
+        "former": [
+          "S-0020",
+          "S-0021"
+        ],
+        "refs": [
+          "twPrior3"
+        ]
+      },
+      {
+        "season": 4,
+        "area": "TC",
+        "start": "2026-12-05",
+        "batch": 4,
+        "former": [
+          "W1-0013",
+          "S-0019"
+        ],
+        "refs": [
+          "twPrior4"
+        ]
+      },
+      {
+        "season": 5,
+        "area": "TC",
+        "start": "2026-11-21",
+        "batch": 2,
+        "former": [
+          "W2-0008",
+          "W1-0012"
+        ],
+        "refs": [
+          "twPrior5"
+        ]
+      },
+      {
+        "season": 6,
+        "area": "TC",
+        "start": "2026-11-21",
+        "batch": 1,
+        "former": [
+          "W3-0001",
+          "W3-0002",
+          "W3-0003",
+          "W3-0004",
+          "W3-0005",
+          "W3-0006",
+          "W3-0007"
+        ],
+        "refs": [
+          "twPrior6"
+        ]
+      }
+    ]
   }
 };
