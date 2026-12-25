@@ -9322,15 +9322,14 @@ window.SAMGUK = {
           "W2-2003",
           "W2-2004"
         ],
-        "start": null,
+        "start": "2026-11-21",
         "to": 5,
         "cycle": "first",
         "refs": [
           "krW2",
           "krW21"
         ],
-        "screen": true,
-        "note": "11월 21일에 남군의 봉화가 처음 열렸습니다. 서버별 개설일은 확인 중입니다."
+        "screen": true
       },
       {
         "season": 4,
