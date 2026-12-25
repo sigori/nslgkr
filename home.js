@@ -111,6 +111,7 @@ const worldBook=(()=>{
         <b>${ic('world',18)}${label}</b><span>${text}</span>
         <small>${fmt(book.checked)} 기준${ic('right',14)}</small>
       </a>
+      ${tcShortcut(sid)}
       <a href="#${sid}/season/servers" class="ws-every">전체 서버 보기 ${ic('go',16)}</a>
     </div>`;
   }
@@ -143,13 +144,17 @@ const worldBook=(()=>{
         caption='번체권 이전 번호 · '+labelFor(previous.season)+' '+previous.batch+'차';
       }
     }
-    if(!caption&&!headline)return '';
-    return `<button class="ss-go" data-sid="${curr}" data-route="season/servers${h(suffix)}">${ic('world',17)}${h(caption||'시즌별 서버 현황')}${ic('right',15)}</button>`;
+    const tcMatch=tcExact(key);
+    const route=tcKey(key)||(!exact&&tcMatch)?tcRoute(key,tcMatch):'';
+    const link=route?`<button class="ss-go" data-sid="${curr}" data-route="${h(route)}">${ic('world',17)}${h(tcHint(key,tcMatch))}${ic('right',15)}</button>`:'';
+    if(!caption&&!headline)return link;
+    return link+`<button class="ss-go" data-sid="${curr}" data-route="season/servers${h(suffix)}">${ic('world',17)}${h(caption||'시즌별 서버 현황')}${ic('right',15)}</button>`;
   }
+  const secureSource=url=>url.startsWith('https://');
   function sources(ids){
     return `<div class="ws-refs">${ids.map(k=>{
       const [from,title,url,date]=refs[k];
-      if(!url.startsWith('https://'))return '';
+      if(!secureSource(url))return '';
       return `<a rel="noopener noreferrer" target="_blank" href="${h(url)}"><small>${h(from)} · ${fmt(date)}</small><span>${h(title)} ${ic('link',13)}</span></a>`;
     }).join('')}</div>`;
   }
@@ -169,13 +174,105 @@ const worldBook=(()=>{
   const option=(v,label,cur)=>`<option value="${h(v)}"${cur===v?' selected':''}>${h(label)}</option>`;
   const peek=()=>location.hash.split('/').slice(3,5);
   const regionValid=k=>Object.hasOwn(areas,k)||Object.hasOwn(regions,k);
+  // TC notices can describe different stages of the same cohort.
+  // Keep prior IDs, unverified assignments and opening notices out of the current count.
+  const tcRows=book.tcList;
+  const tcTabs={
+    now:['현재 명단','공식 공지에 나온 서버','시즌 전환 공지에서 확인한 번호입니다. 같은 차수에 포함돼도 최종 배정은 달라질 수 있습니다.'],
+    track:['합류 후보','한국 W2-2001~2006과 비교할 그룹','표시한 번호는 이전 서버입니다. 새 번호는 순번을 바탕으로 한 추정이며 한국과의 합류는 미정입니다.'],
+    open:['개설 이력','개설 공지만 확인한 서버','현재 시즌과 전환 후 번호가 확인되지 않아 현재 명단에서 제외했습니다.'],
+    old:['이전 번호','과거 시즌 전환 기록','전환 전 번호를 모았습니다. 같은 이용자 집단이 여러 시즌에 걸쳐 다른 번호로 등장할 수 있습니다.'],
+    void:['취소 제보','개설 취소 관련 현지 기록','대만 이용자 제보로, 현재 명단에서 제외했습니다.']
+  };
+  const tcShortcut=(sid=curr)=>`<a class="ws-tc" href="#${sid}/season/servers/tc">TC 서버 목록${ic('right',15)}</a>`;
+  const tcTokens=r=>[...r.codes,...r.more,...r.codes.map(v=>'TC'+v),...(r.guess?[r.guess,'TC'+r.guess]:[])];
+  const tcExact=k=>k&&tcRows.find(r=>tcTokens(r).some(c=>compact(c)===k));
+  const tcKey=k=>['tc','tc서버','tc목록','tc서버목록','번체권','번체권서버','대만서버','대만서버목록'].includes(k);
+  const tcCode=(r,k)=>r?.guess&&[r.guess,'TC'+r.guess].some(c=>compact(c)===k)?r.guess:
+    r?.codes.find(c=>[c,'TC'+c,...(c.startsWith('S1-')?['TC-'+c.slice(3)]:[])].some(v=>compact(v)===k))||r?.codes[0];
+  const tcHint=(k,r)=>tcKey(k)?'TC 서버 목록':r?'TC '+tcTabs[r.g][0]+' · '+tcCode(r,k)+(r.guess?' (전환 후 번호 추정)':''):'';
+  function tcRoute(k,r){
+    if(tcKey(k))return 'season/servers/tc';
+    if(r)return 'season/servers/tc/'+(r.g==='track'&&/^w2200[1-6]$/.test(k)?'track':encodeURIComponent(tcCode(r,k)));
+    return '';
+  }
+  function tcArticle(r){
+    const links=r.refs.map(([key,label])=>{
+      const [origin,title,url]=refs[key];
+      if(!secureSource(url))return '';
+      return `<a href="${h(url)}" target="_blank" rel="noopener noreferrer" title="${h(origin+' · '+title)}">${h(label)}${ic('link',12)}</a>`;
+    }).join('');
+    const tags=r.codes.map(x=>`<span>${h(x)}</span>`).join('');
+    return `<article class="tc-item">
+      <div class="tc-codes">${tags}</div>
+      <div class="tc-copy"><h3>${h(r.title)}${r.guess?`<small>추정 · ${h(r.guess)}</small>`:''}</h3><p>${h(r.desc)}</p></div>
+      <div class="tc-refs">${links}</div>
+    </article>`;
+  }
+  function tcPage(){
+    const filter=(peek()[1]||'').replaceAll('%20',' ');
+    const tab=Object.hasOwn(tcTabs,filter)?filter:'all';
+    const init=tcExact(compact(filter))?filter:'';
+    return `<div class="wrap ws-page tc-page">
+      <div class="ws-nav"><a href="#${curr}/season/servers">${ic('back',16)}전체 서버 보기</a>
+        <a href="#${curr}/season/servers/all/TC">TC 전환 일정${ic('calendar',16)}</a></div>
+      <header class="ws-top"><div><h1>TC 서버 목록</h1><p>대만·홍콩·마카오·싱가포르·말레이시아 등 번체권 · <span>${stamp} 확인</span></p></div>
+        <div class="ws-count"><span><b>${count(rows.filter(r=>r.area==='TC'))}</b>개</span><small>확인한 서버</small></div>
+      </header>
+      <div class="tc-lead">${ic('world',19)}<p>한국 <b>S-2018</b>과 함께 공지된 서버는 <b>S-0022</b>와 <b>S-0023</b>입니다. 한국 W2-2001~2006의 합류 상대는 아직 공지되지 않았습니다.</p></div>
+      <div class="tc-tools">
+        <div class="tc-tabs" role="group" aria-label="TC 서버 분류">${[['all',['전체']],...Object.entries(tcTabs)].map(([k,[name]])=>
+          `<button type="button" data-tc-group="${k}" aria-pressed="${tab===k}">${name}</button>`).join('')}</div>
+        <div class="tc-search"><label>${ic('search',17)}<input id="tc-q" type="search" value="${h(init)}" placeholder="서버 번호나 시즌명 검색" aria-label="TC 서버 번호나 시즌명 검색" maxlength="48" autocomplete="off"></label>
+          <button type="button" data-tc-clear aria-label="TC 검색과 분류 초기화">${ic('refresh',14)}초기화</button></div>
+      </div>
+      <div role="status" class="tc-result" id="tc-msg"></div><div id="tc-results"></div>
+      <p class="tc-foot">공식 명단은 정산 공지 기준이며 실시간 접속 현황과 다를 수 있습니다. ‘현지 기록’은 대만 커뮤니티 바하무트의 이용자 자료입니다.</p>
+    </div>`;
+  }
+  function tcShow(tab,urlSync=false){
+    const q=$('#tc-q');
+    if(!q)return;
+    const k=compact(q.value), r=tcExact(k);
+    const matches=tcRows.filter(x=>(tab==='all'||tab===x.g)&&(!k||tcKey(k)||[...tcTokens(x),x.title,tcTabs[x.g][0]].some(v=>compact(v).includes(k))));
+    const sections=Object.entries(tcTabs).map(([g,[,title,desc]])=>{
+      const subset=matches.filter(x=>x.g===g);
+      if(!subset.length)return '';
+      const stat=g==='track'?subset.length+'그룹':count(subset)+'개';
+      return `<section data-tc-kind="${g}"><h2>${title}<span>${stat}</span></h2>
+        <p>${desc}</p><div class="tc-table">${subset.map(tcArticle).join('')}</div></section>`;
+    }).join('');
+    for(const b of document.querySelectorAll('[data-tc-group]'))b.setAttribute('aria-pressed',String(b.dataset.tcGroup===tab));
+    $('#tc-msg').textContent=k&&matches.length?'검색 결과 '+matches.length+'건':'';
+    $('#tc-results').innerHTML=sections||`<div class="ws-blank">${ic('search',20)}<b>일치하는 서버가 없습니다.</b><button type="button" data-tc-clear>전체 목록 보기</button></div>`;
+    if(urlSync){
+      const route=tab!=='all'?'season/servers/tc/'+tab:tcRoute(k,r)||'season/servers/tc';
+      const url='#'+curr+'/'+route;
+      if(location.hash!==url)history.replaceState(null,'',url);
+    }
+  }
+  document.addEventListener('input',e=>{
+    if(e.target.id==='tc-q')tcShow($('.tc-tabs [aria-pressed=true]').dataset.tcGroup,true);
+  });
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-tc-group],[data-tc-clear]');
+    if(!b)return;
+    const q=$('#tc-q');
+    if(!q)return;
+    q.value='';
+    tcShow(b.dataset.tcGroup||'all',true);
+    if(b.hasAttribute('data-tc-clear'))q.focus({preventScroll:true});
+  });
+
   function rootPage(){
+    if(peek()[0]==='tc')return tcPage();
     const [s,k]=peek(),cn=s==='cn';
     const sid=/^[1-7]$/.test(s)?s:'';
     const code=[...rows,...planned].flatMap(r=>r.codes).find(c=>c===s)||'';
     const filter=regionValid(k)?k:'';
     return `<div class="wrap ws-page">
       <div class="ws-nav"><a href="#${curr}/season/overview">${ic('back',16)} ${h(label(sel()))} 가이드</a>
+      ${tcShortcut()}
       <a href="#${curr}/season/servers${cn?'':'/cn'}">${cn?'아시아 서버':'중국 본토'} ${ic('right',15)}</a></div>
       <header class="ws-top"><div><h1>시즌별 서버 현황</h1>
       <p>${stamp} 확인 · ${cn?'중국 본토 공지':'게임 화면·공식 공지'}</p></div>
@@ -323,7 +420,9 @@ const worldBook=(()=>{
         <div>${rr.length?rr.map(r=>detail(r,hour,today)).join(''):waiting}</div>
       </section>`;
     }).join('');
-    const empty=historyBlock?'':!body?`<div class="ws-blank">${ic('search',21)}<b>조건에 맞는 서버가 없습니다.</b><span>공개 자료에서 확인한 번호만 표시합니다.</span><button type="button" data-ws-clear>전체 서버 보기</button></div>`:'';
+    const tcMatch=!body&&term&&(!region||region==='TC'||tcRegions.includes(region))&&tcExact(term);
+    const tcHit=tcMatch&&tcMatch.g!=='now'?`<div class="tc-found"><a href="#${curr}/${h(tcRoute(term,tcMatch))}">${h(tcHint(term,tcMatch))}${ic('right',15)}</a><p>${h(tcMatch.desc)}</p></div>`:'';
+    const empty=tcHit||(historyBlock?'':!body?`<div class="ws-blank">${ic('search',21)}<b>조건에 맞는 서버가 없습니다.</b><span>공개 자료에서 확인한 번호만 표시합니다.</span><button type="button" data-ws-clear>전체 서버 보기</button></div>`:'');
     const special=region&&regionValid(region)?`<p class="ws-filterhint">${Object.hasOwn(regions,region)?
       regions[region]+'에서 이용할 수 있는 공용 서버'+(tcRegions.includes(region)?'와 번체권 서버':region==='kr'?'와 한국 서버':region==='vn'?'와 베트남 서버':'')+'를 표시합니다.':areas[region]+' 번호만 표시합니다.'}</p>`:'';
     $('#ws-output').innerHTML=`${special}${body?listTop:''}${body||empty}${body?'':historyBlock}
@@ -331,6 +430,10 @@ const worldBook=(()=>{
       ${plans(timeline,fresh,hour)}${body?historyBlock:''}`;
   }
   function sync(){
+    if(peek()[0]==='tc'){
+      document.title='TC 서버 목록 | 천하결전 전략실';
+      tcShow($('.tc-tabs [aria-pressed=true]').dataset.tcGroup);return;
+    }
     document.title=(peek()[0]==='cn'?'중국 본토 서버 일정':'시즌별 서버 현황')+' | 천하결전 전략실';
     list();
   }
