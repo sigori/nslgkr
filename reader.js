@@ -9,7 +9,7 @@ const seasonEdition=(()=>{
   }
   function line(sid){
     const [code,,name]=edition(sid);
-    return `<nav class="ed-short" aria-label="같은 시즌의 대만 자료">
+    return `${worldBook.entry(sid,true)}<nav class="ed-short" aria-label="같은 시즌의 대만 자료">
       <span><span class="ed-label">대만판</span> <strong lang="zh-Hant">${h(code)} · ${h(name)}</strong></span>
       <button data-sid="${sid}" data-route="season/taiwan">${sid>=6?'시즌 비교':'한국판과 비교'} ${ic('right',15)}</button></nav>`;
   }
@@ -194,6 +194,7 @@ const redCliffs=(()=>{
         <div class="lead-btns"><button class="primary" ${to('overview')}>시즌 가이드 ${ic('go',18)}</button>
           <button class="secondary" ${to('timeline')}>${ic('calendar',18)}일차별 일정</button></div>
       </div></div></div>
+      ${worldBook.entry(s.id)}
       <div class="wrap main-home cb7-start">
       <div><section>${title('신규 무장','users','전용 병법과 인연',to('roster'))}
       <div class="cb7-preview">${s.heroes.map(introduction).join('')}</div></section>
@@ -332,7 +333,8 @@ const redCliffs=(()=>{
         <div class="cb7-body"><small data-kind="${v}">${h(kind)}</small><h3>${h(name)}</h3>
         <p>${h(text)}</p>${key?action(key,info(key).title):''}</div></li>`;
     }).join('');
-    return `${zone()}<div class="cb7-add"><label>서버 개방일 <input id="cb7-open" type="date" min="2000-01-01" max="2099-12-31" value="${h(openingDay)}"></label>
+    return `${zone()}<div class="ws-dates"><button type="button" data-cb-official>${ic('calendar',16)}대만 1월 9일 예정일 적용</button>
+       <a href="#7/season/servers/7">합류 대상 서버 확인 ${ic('right',14)}</a></div><div class="cb7-add"><label>서버 개방일 <input id="cb7-open" type="date" min="2000-01-01" max="2099-12-31" value="${h(openingDay)}"></label>
        <button type="button" data-cb-reset>날짜 지우기</button>
        <small id="cb7-date-note" role="status">${openNote()}</small></div>
        <ol class="cb7-days">${points}</ol>${tides()}`;
@@ -393,6 +395,11 @@ const redCliffs=(()=>{
       document.querySelectorAll('[data-cb-zone]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
       document.querySelectorAll('[data-cb-hour]').forEach(b=>b.textContent=wall(Number(b.dataset.cbHour)));
       document.querySelectorAll('[data-cb-display]').forEach(b=>b.textContent=zoneLabel());
+    }else if(btn.hasAttribute('data-cb-official')){
+      const field=$('#cb7-open');
+      const cfg=window.SAMGUK.world;
+      field.value=cfg.cycles[cfg.rows.find(row=>row.to===7).cycle].open;
+      showDate(field);
     }else if(btn.hasAttribute('data-cb-reset')){
       const field=$('#cb7-open');
       field.value='';
