@@ -145,7 +145,7 @@ const worldBook=(()=>{
       }
     }
     const tcMatch=tcExact(key);
-    const route=tcKey(key)||(!exact&&tcMatch)?tcRoute(key,tcMatch):'';
+    const route=tcKey(key)||(tcMatch&&(!exact||r.area==='TC'))?tcRoute(key,tcMatch):'';
     const link=route?`<button class="ss-go" data-sid="${curr}" data-route="${h(route)}">${ic('world',17)}${h(tcHint(key,tcMatch))}${ic('right',15)}</button>`:'';
     if(!caption&&!headline)return link;
     return link+`<button class="ss-go" data-sid="${curr}" data-route="season/servers${h(suffix)}">${ic('world',17)}${h(caption||'시즌별 서버 현황')}${ic('right',15)}</button>`;
@@ -177,23 +177,25 @@ const worldBook=(()=>{
   // TC notices can describe different stages of the same cohort.
   // Keep prior IDs, unverified assignments and opening notices out of the current count.
   const tcRows=book.tcList;
+  const tcIndex=new Map(rows.filter(r=>r.area==='TC').flatMap(r=>r.codes.map(id=>[id,r])));
+  const tcTime=r=>tcIndex.get(r.codes[0]);
+  const tcScreenDate=tcTime(tcRows.find(r=>r.g==='now')).screenDate;
   const tcTabs={
-    now:['현재 명단','공식 공지에 나온 서버','시즌 전환 공지에서 확인한 번호입니다. 같은 차수에 포함돼도 최종 배정은 달라질 수 있습니다.'],
-    track:['합류 후보','한국 W2-2001~2006과 비교할 그룹','표시한 번호는 이전 서버입니다. 새 번호는 순번을 바탕으로 한 추정이며 한국과의 합류는 미정입니다.'],
+    now:['현재 명단','게임에서 확인한 TC 서버',`개설은 한국 시각 기준입니다. 혼잡도는 ${day(tcScreenDate)} 서버 선택 화면을 기준으로 하며 접속 시 달라질 수 있습니다.`],
+    track:['합류 후보','한국 W2와 비교할 서버','두 서버의 번호와 개설일은 게임에서 확인했습니다. 같은 날 시즌을 시작해도 한국과의 통합이 확정되는 것은 아닙니다.'],
     open:['개설 이력','개설 공지만 확인한 서버','현재 시즌과 전환 후 번호가 확인되지 않아 현재 명단에서 제외했습니다.'],
     old:['이전 번호','과거 시즌 전환 기록','전환 전 번호를 모았습니다. 같은 이용자 집단이 여러 시즌에 걸쳐 다른 번호로 등장할 수 있습니다.'],
     void:['취소 제보','개설 취소 관련 현지 기록','대만 이용자 제보로, 현재 명단에서 제외했습니다.']
   };
   const tcShortcut=(sid=curr)=>`<a class="ws-tc" href="#${sid}/season/servers/tc">TC 서버 목록${ic('right',15)}</a>`;
-  const tcTokens=r=>[...r.codes,...r.more,...r.codes.map(v=>'TC'+v),...(r.guess?[r.guess,'TC'+r.guess]:[])];
+  const tcTokens=r=>[...r.codes,...r.more,...r.codes.map(v=>'TC'+v),...(r.g==='now'?['시즌'+tcTime(r).season]:[])];
   const tcExact=k=>k&&tcRows.find(r=>tcTokens(r).some(c=>compact(c)===k));
   const tcKey=k=>['tc','tc서버','tc목록','tc서버목록','번체권','번체권서버','대만서버','대만서버목록'].includes(k);
-  const tcCode=(r,k)=>r?.guess&&[r.guess,'TC'+r.guess].some(c=>compact(c)===k)?r.guess:
-    r?.codes.find(c=>[c,'TC'+c,...(c.startsWith('S1-')?['TC-'+c.slice(3)]:[])].some(v=>compact(v)===k))||r?.codes[0];
-  const tcHint=(k,r)=>tcKey(k)?'TC 서버 목록':r?'TC '+tcTabs[r.g][0]+' · '+tcCode(r,k)+(r.guess?' (전환 후 번호 추정)':''):'';
+  const tcCode=(r,k)=>r?.codes.find(c=>[c,'TC'+c,...(c.startsWith('S1-')?['TC-'+c.slice(3)]:[])].some(v=>compact(v)===k))||r?.codes[0];
+  const tcHint=(k,r)=>tcKey(k)?'TC 서버 목록':r?'TC '+tcTabs[r.g][0]+' · '+tcCode(r,k):'';
   function tcRoute(k,r){
     if(tcKey(k))return 'season/servers/tc';
-    if(r)return 'season/servers/tc/'+(r.g==='track'&&/^w2200[1-6]$/.test(k)?'track':encodeURIComponent(tcCode(r,k)));
+    if(r)return 'season/servers/tc/'+(r.track&&/^w2200[1-6]$/.test(k)?'track':encodeURIComponent(tcCode(r,k)));
     return '';
   }
   function tcArticle(r){
@@ -205,7 +207,9 @@ const worldBook=(()=>{
     const tags=r.codes.map(x=>`<span>${h(x)}</span>`).join('');
     return `<article class="tc-item">
       <div class="tc-codes">${tags}</div>
-      <div class="tc-copy"><h3>${h(r.title)}${r.guess?`<small>추정 · ${h(r.guess)}</small>`:''}</h3><p>${h(r.desc)}</p></div>
+      <div class="tc-copy"><h3>${h(r.title)}${r.track?'<small>합류 미정</small>':''}</h3>
+        ${r.g==='now'?`<div class="tc-stamp"><time datetime="${tcTime(r).start}">${day(tcTime(r).start)} ${clockTime('kr',tcTime(r).startKst)} 개설</time><span data-status="${h(tcTime(r).seenStatus)}">${h(tcTime(r).seenStatus)}</span></div>`:''}
+        <p>${h(r.desc)}</p></div>
       <div class="tc-refs">${links}</div>
     </article>`;
   }
@@ -219,7 +223,7 @@ const worldBook=(()=>{
       <header class="ws-top"><div><h1>TC 서버 목록</h1><p>대만·홍콩·마카오·싱가포르·말레이시아 등 번체권 · <span>${stamp} 확인</span></p></div>
         <div class="ws-count"><span><b>${count(rows.filter(r=>r.area==='TC'))}</b>개</span><small>확인한 서버</small></div>
       </header>
-      <div class="tc-lead">${ic('world',19)}<p>한국 <b>S-2018</b>과 함께 공지된 서버는 <b>S-0022</b>와 <b>S-0023</b>입니다. 한국 W2-2001~2006의 합류 상대는 아직 공지되지 않았습니다.</p></div>
+      <div class="tc-lead">${ic('world',19)}<p>한국 <b>S-2018</b>과 함께 공지된 서버는 <b>S-0022</b>와 <b>S-0023</b>입니다. <b>W2-0009</b>와 <b>W1-0014</b>는 게임에서 확인했으며 한국 W2와의 합류는 미정입니다.</p></div>
       <div class="tc-tools">
         <div class="tc-tabs" role="group" aria-label="TC 서버 분류">${[['all',['전체']],...Object.entries(tcTabs)].map(([k,[name]])=>
           `<button type="button" data-tc-group="${k}" aria-pressed="${tab===k}">${name}</button>`).join('')}</div>
@@ -227,18 +231,18 @@ const worldBook=(()=>{
           <button type="button" data-tc-clear aria-label="TC 검색과 분류 초기화">${ic('refresh',14)}초기화</button></div>
       </div>
       <div role="status" class="tc-result" id="tc-msg"></div><div id="tc-results"></div>
-      <p class="tc-foot">공식 명단은 정산 공지 기준이며 실시간 접속 현황과 다를 수 있습니다. ‘현지 기록’은 대만 커뮤니티 바하무트의 이용자 자료입니다.</p>
+      <p class="tc-foot">TC는 번체권 서버입니다. 서버 번호와 개설일은 게임에서, 시즌 이동 대상은 운영진 공지에서 확인했습니다. ‘현지 기록’은 대만 커뮤니티 바하무트의 이용자 자료입니다.</p>
     </div>`;
   }
   function tcShow(tab,urlSync=false){
     const q=$('#tc-q');
     if(!q)return;
     const k=compact(q.value), r=tcExact(k);
-    const matches=tcRows.filter(x=>(tab==='all'||tab===x.g)&&(!k||tcKey(k)||[...tcTokens(x),x.title,tcTabs[x.g][0]].some(v=>compact(v).includes(k))));
+    const matches=tcRows.filter(x=>(tab==='all'||tab===x.g||(tab==='track'&&x.track))&&(!k||tcKey(k)||[...tcTokens(x),x.title,tcTabs[x.g][0]].some(v=>compact(v).includes(k))));
     const sections=Object.entries(tcTabs).map(([g,[,title,desc]])=>{
-      const subset=matches.filter(x=>x.g===g);
+      const subset=tab==='track'?(g==='track'?[...matches].reverse():[]):matches.filter(x=>x.g===g);
       if(!subset.length)return '';
-      const stat=g==='track'?subset.length+'그룹':count(subset)+'개';
+      const stat=count(subset)+'개';
       return `<section data-tc-kind="${g}"><h2>${title}<span>${stat}</span></h2>
         <p>${desc}</p><div class="tc-table">${subset.map(tcArticle).join('')}</div></section>`;
     }).join('');
@@ -268,7 +272,7 @@ const worldBook=(()=>{
     if(peek()[0]==='tc')return tcPage();
     const [s,k]=peek(),cn=s==='cn';
     const sid=/^[1-7]$/.test(s)?s:'';
-    const code=[...rows,...planned].flatMap(r=>r.codes).find(c=>c===s)||'';
+    const code=[...rows,...planned].flatMap(r=>r.codes).find(c=>c===s)||rows.find(r=>r.aliases?.includes(s))?.codes[0]||'';
     const filter=regionValid(k)?k:'';
     return `<div class="wrap ws-page">
       <div class="ws-nav"><a href="#${curr}/season/overview">${ic('back',16)} ${h(label(sel()))} 가이드</a>
@@ -293,7 +297,7 @@ const worldBook=(()=>{
         <div id="ws-output"></div>
       </section>
       <details class="ws-about" open><summary>지역별 서버 구분과 자료 범위</summary>
-        <p><b>KR</b>은 한국, <b>VN</b>은 베트남, <b>TC</b>는 대만·홍콩·마카오·싱가포르·말레이시아의 번체권입니다. TC와 VN은 최근 공지에 나온 번호만 실었습니다. 목록에 없는 서버도 운영 중일 수 있습니다.</p>
+        <p><b>KR</b>은 한국, <b>VN</b>은 베트남, <b>TC</b>는 대만·홍콩·마카오·싱가포르·말레이시아의 번체권입니다. TC는 게임 서버 선택 화면과 공식 공지를 대조했고, VN은 공식 공지를 기준으로 정리했습니다. 목록에 없는 서버도 운영 중일 수 있습니다.</p>
         <p><b>AS</b>와 <b>아시안컵 SP</b>는 공용 서버입니다. 한국 공지에 나온 7개 지역과 번체판 공지에 추가로 명시된 인도네시아·태국·필리핀·라오스·캄보디아·미얀마까지 13개 지역에서 이용합니다. 여러 지역에 걸쳐도 같은 번호는 한 번만 셉니다.</p>
         <p>개설일을 확인하지 못한 서버는 ‘미확인’으로 표시했습니다. 일정은 변경될 수 있습니다. 전환 후 새 번호와 실시간 혼잡도는 게임 안에서 확인하세요.</p>
         ${sources(book.regionRefs)}
@@ -319,7 +323,7 @@ const worldBook=(()=>{
       <div class="ws-detail">
         ${r.codes.length>1?`<div class="ws-ids">${r.codes.map(id=>`<span>${id}</span>`).join('')}</div>`:''}
         ${r.start?`<p><b>개설</b> · ${day(r.start)} ${opened}</p>`:''}
-        ${r.screen?`<p><b>한국판 서버 선택 화면</b> · ${fmt(book.checked)} 확인${elapsed?' · 확인일 기준 '+elapsed+'일 차':''}</p>`:''}
+        ${r.screen?`<p><b>${r.area==='TC'?'TC':'한국판'} 서버 선택 화면</b> · ${fmt(r.screenDate)} 확인${r.seenStatus?' 당시 '+h(r.seenStatus):''}${elapsed?' · '+fmt(book.checked)+' 기준 '+elapsed+'일 차':''}</p>`:''}
         ${r.note?`<p>${h(r.note)}</p>`:''}
         ${next?`<p>${day(next.close)} ${hour} 정산 후 ${day(next.open)} ${hour}에 ${labelFor(r.to)} 전환 예정${isDue?'이었습니다. 새 번호는 재확인이 필요합니다.':'입니다.'}</p>`:''}
         ${sources(r.refs)}
@@ -402,7 +406,7 @@ const worldBook=(()=>{
       if(location.hash!==url)history.replaceState(null,'',url);
     }
     const screenTag=status()==='진행'?'진행 서버':'확인 당시 진행 서버';
-    $('#ws-message').innerHTML=!total&&historyBlock?`현재 번호 미확인 · ${book.zones[zone][0]} 시각`:`${screenTag} <b>${total}개</b> · ${book.zones[zone][0]} 시각`;
+    $('#ws-message').innerHTML=!total&&historyBlock?`이전 번호로 검색 · ${book.zones[zone][0]} 시각`:`${screenTag} <b>${total}개</b> · ${book.zones[zone][0]} 시각`;
     const listTop=`<div class="ws-columns"><span>시즌</span><span>지역 · 서버 번호</span><span>개설일</span><span>정산 예정</span><span>다음 시즌</span><span></span></div>`;
     const body=seasons.map(s=>{
       const rr=current.filter(r=>r.season===s.id);

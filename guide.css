@@ -994,3 +994,11 @@ ol.cb7-days{list-style:none;margin:20px 0 18px;padding:0}
  .tc-tabs button{font-size:13px}
 }
 .tc-lead b,.tc-page .ws-top p span{white-space:nowrap}
+
+/* TC 개설 시각과 선택 화면에서 확인한 혼잡도 */
+.tc-page .tc-stamp{display:flex;align-items:center;flex-wrap:wrap;gap:7px 11px;margin:6px 0;color:#375048;font-size:14px;font-weight:650;line-height:1.5}
+.tc-stamp [data-status]{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#176351}
+.tc-stamp [data-status]::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tc-stamp [data-status="포화"]{color:#a43225}
+.tc-page [data-tc-kind="track"] .tc-codes span{background:#e3f0e9;color:#175440}
+.tc-page .tc-lead b{white-space:nowrap}
