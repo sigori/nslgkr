@@ -9283,12 +9283,13 @@ window.SAMGUK = {
         "codes": [
           "VN-005"
         ],
-        "start": null,
+        "start": "2026-11-27",
         "refs": [
           "vnFirst"
         ],
         "cycle": "vnFirst",
-        "to": 2
+        "to": 2,
+        "startKst": 12
       },
       {
         "season": 1,
@@ -9311,12 +9312,13 @@ window.SAMGUK = {
         "codes": [
           "VN-007"
         ],
-        "start": null,
+        "start": "2026-12-02",
         "refs": [
           "vnFirst"
         ],
         "cycle": "vnFirst",
-        "to": 2
+        "to": 2,
+        "startKst": 12
       },
       {
         "season": 1,
@@ -10890,6 +10892,8 @@ window.SAMGUK = {
         "2027-01-04",
         "2027-01-08"
       ]
-    }
+    },
+    "gameChecked": "2026-12-26",
+    "gameCheckedKst": "15:17"
   }
 };

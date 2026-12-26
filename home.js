@@ -55,6 +55,7 @@ const worldBook=(()=>{
   const fmt=d=>d?d.slice(5).replace('-','.'):null;
   const day=d=>`${+d.slice(5,7)}월 ${+d.slice(8)}일`;
   const stamp=book.checked.replaceAll('-','.')+' '+book.checkedKst+' KST';
+  const gameStamp=book.gameChecked.replaceAll('-','.')+' '+book.gameCheckedKst+' KST';
   const labelFor=s=>s===1?'시즌 1':get(s).name;
   const codeRange=codes=>codes.length===1?codes[0]:codes[0]+'~'+codes[codes.length-1].split('-').pop();
   const brand=r=>r.codes[0].startsWith('SP-')?'아시안컵':areas[r.area];
@@ -221,7 +222,7 @@ const worldBook=(()=>{
     return `<div class="wrap ws-page tc-page">
       <div class="ws-nav"><a href="#${curr}/season/servers">${ic('back',16)}전체 서버 보기</a>
         <a href="#${curr}/season/servers/all/TC">TC 전환 일정${ic('calendar',16)}</a></div>
-      <header class="ws-top"><div><h1>TC 서버 목록</h1><p>대만·홍콩·마카오·싱가포르·말레이시아 등 번체권 · <span>${stamp} 공지 확인</span></p></div>
+      <header class="ws-top"><div><h1>TC 서버 목록</h1><p>대만·홍콩·마카오·싱가포르·말레이시아 등 번체권 · <span>게임 목록 ${gameStamp}</span></p></div>
         <div class="ws-count"><span><b>${count(rows.filter(r=>r.area==='TC'))}</b>개</span><small>확인한 서버</small></div>
       </header>
       <div class="tc-lead">${ic('world',19)}<p>한국 <b>S-2018</b>과 함께 공지된 서버는 <b>S-0022</b>와 <b>S-0023</b>입니다. <b>W2-0009</b>와 <b>W1-0014</b>는 게임에서 확인했으며 한국 W2와의 합류는 미정입니다.</p></div>
@@ -280,7 +281,7 @@ const worldBook=(()=>{
       ${tcShortcut()}
       <a href="#${curr}/season/servers${cn?'':'/cn'}">${cn?'아시아 서버':'중국 본토'} ${ic('right',15)}</a></div>
       <header class="ws-top"><div><h1>시즌별 서버 현황</h1>
-      <p>${stamp} 확인 · ${cn?'중국 본토 공지':'게임 화면과 공식 공지'}</p></div>
+      <p>${cn?'<span>중국 본토 공지 · '+stamp+'</span>':'게임 서버 목록 · '+gameStamp}</p></div>
       ${cn?'':`<div class="ws-count"><span><b>${count(rows)}</b>개</span><small>확인한 전체</small></div>`}</header>
       ${cn?cnInfo():`<section class="ws-box" aria-label="아시아 서버 검색">
         <div class="ws-bar">
@@ -298,9 +299,10 @@ const worldBook=(()=>{
         <div id="ws-output"></div>
       </section>
       <details class="ws-about" open><summary>지역별 서버 구분과 자료 범위</summary>
-        <p><b>KR</b>은 한국, <b>VN</b>은 베트남, <b>TC</b>는 대만·홍콩·마카오·싱가포르·말레이시아의 번체권입니다. TC는 게임 서버 선택 화면과 공식 공지를 대조했고, VN은 공식 공지를 기준으로 정리했습니다. 목록에 없는 서버도 운영 중일 수 있습니다.</p>
+        <p><b>KR</b>은 한국, <b>VN</b>은 베트남, <b>TC</b>는 대만·홍콩·마카오·싱가포르·말레이시아 등 번체권입니다.</p>
         <p><b>AS</b>와 <b>아시안컵 SP</b>는 공용 서버입니다. 한국 공지에 나온 7개 지역과 번체판 공지에 추가로 명시된 인도네시아·태국·필리핀·라오스·캄보디아·미얀마까지 13개 지역에서 이용합니다. 여러 지역에 걸쳐도 같은 번호는 한 번만 셉니다.</p>
-        <p>개설일을 확인하지 못한 서버는 ‘미확인’으로 표시했습니다. 일정은 변경될 수 있습니다. 전환 후 새 번호와 실시간 혼잡도는 게임 안에서 확인하세요.</p>
+        <p><b>게임 서버 목록</b> · ${gameStamp}<br>서버 번호와 개설 시각을 게임에서 확인했습니다. 로그인용 항목과 이전 번호는 집계에서 제외했습니다.</p>
+        <p><b>공식 공지</b> · ${stamp}<br>정산일과 다음 시즌 일정은 운영진 공지를 따릅니다. 혼잡도는 서버 선택 화면을 확인한 당시의 상태입니다.</p>
         ${sources(book.regionRefs)}
       </details>`}
     </div>`;
@@ -323,7 +325,7 @@ const worldBook=(()=>{
       </summary>
       <div class="ws-detail">
         ${r.codes.length>1?`<div class="ws-ids">${r.codes.map(id=>`<span>${id}</span>`).join('')}</div>`:''}
-        ${r.start?`<p><b>개설</b> · ${day(r.start)} ${opened}</p>`:''}
+        ${r.start?`<p><b>개설</b> · ${day(r.start)} ${opened} · 게임 서버 목록 기준</p>`:''}
         ${r.screen?`<p><b>${r.area==='TC'?'TC':'한국판'} 서버 선택 화면</b> · ${fmt(r.screenDate)} 확인${r.seenStatus?' 당시 '+h(r.seenStatus):''}${elapsed?' · '+fmt(book.checked)+' 기준 '+elapsed+'일 차':''}</p>`:''}
         ${r.note?`<p>${h(r.note)}</p>`:''}
         ${next?`<p><b>정산·전투부대 결성</b> · ${day(next.close)} ${hour}</p>
