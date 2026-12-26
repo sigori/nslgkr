@@ -88,3 +88,61 @@
  #mast .server-shortcut{min-width:40px;padding:0 6px}
  #mast .server-shortcut .server-long{display:none}
 }
+
+.ref-nav,.ref-sources,.ref-by,.ref-result,.ref-meta,.ref-view #buttons{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ref-nav{margin:0 0 18px;border-bottom:1px solid var(--line);gap:22px}
+.ref-nav button{font-weight:680;padding:9px 0 12px;border-bottom:3px solid transparent;color:#57655f}
+.ref-nav button[aria-pressed=true]{color:#095749;border-color:#136652}
+.ref-nav b{font-size:.85em;font-weight:700}
+.ref-sources{font-size:14px;gap:10px 18px;margin:0 0 14px;color:#4b5c54}
+.ref-sources small{margin-left:auto;font-size:13px}
+.ref-link{color:#146654;font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.ref-link:hover{text-decoration-thickness:2px}
+.ref-note{color:#684f31;background:#f7f0e4;font-size:14px;line-height:1.55;padding:10px 14px;margin:0 0 12px;border-radius:8px}
+.ref-view.ss-catalog #buttons{display:flex;gap:8px;flex-wrap:wrap}
+.ref-view.ss-catalog .field{max-width:none}
+.ref-view .filters{align-items:center}
+.ref-view .ss-block h2{font-size:19px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.ref-view .ss-block h2 small{white-space:nowrap}
+.ref-view .ref-result{justify-content:space-between;gap:6px 12px;margin:18px 0}
+.ref-result small{font-size:13px;color:#586960;font-weight:450;line-height:1.5}
+.ref-by{margin-top:7px;gap:5px 9px;font-size:13px;color:#58665e;line-height:1.55;min-height:22px}
+.ref-by span:first-child{font-weight:650;color:#35534a}
+.ref-by b{color:#186552;background:#e8f4ed;padding:1px 6px;border-radius:5px;font-size:12px}
+.ref-by+.trio{margin-top:8px}
+.ref-meta{font-size:14px;gap:5px 18px;line-height:1.6;color:#435a50;justify-content:space-between;overflow-wrap:anywhere}
+.ref-meta b{color:#136553}
+.ref-related h3{font-size:18px;margin:22px 0 9px}
+.ref-related .ss-hint{margin:0 0 10px}
+.ref-related .compact{max-width:100%}
+.ref-related .compact strong,.ref-related .compact small{overflow-wrap:anywhere}
+@media(max-width:760px){
+ .ref-nav{gap:8px 15px;font-size:14px;margin:0 0 12px}
+ .ref-nav button{padding:6px 0 9px}
+ .ref-sources{gap:6px 12px;margin-bottom:12px}
+ .ref-sources span{display:none}
+ .ref-sources small,.ref-sources .ref-link{font-size:12px}
+ .ref-view.ss-catalog #buttons{margin-top:9px}
+ .ref-view .ss-select{min-width:0;flex:1 1 28%}
+ .ref-view .ss-select select{font-size:13px;padding-left:9px;padding-right:21px;max-width:none}
+ .ref-view .ss-select svg{right:5px}
+ .ref-view .chips{width:100%}
+ .ref-view .chips button{font-size:13px;padding:7px 10px}
+ .ref-view .ss-block h2{font-size:16px}
+ .ref-view .ref-result{margin:15px 0}
+ .ref-view .ref-result small{font-size:12px}
+ .ref-meta{font-size:13px}
+}
+@media(max-width:420px){
+ .ref-nav{gap:7px 11px;font-size:13px}
+ .ref-sources{gap:6px 10px}
+ .ref-sources small{margin-left:0}
+ .ref-view .ss-select select{font-size:12px}
+ .ref-view .ss-catalog .ss-select{flex:1 1 auto}
+}
+@media(max-width:365px){.ref-nav b{display:none}.ref-nav{font-size:12px}}
+.ref-view .ss-block .deck-top{margin-bottom:0}
+.ref-view .ss-block .ref-by{margin:6px 0 9px}
+.ref-view .ss-block .ref-by+.trio{padding-top:0}
+.pop .ref-related h3{margin-top:22px}
+.ref-view .deck-open .trio .portrait .ss-fallback{position:static;display:grid;place-items:center;height:90%;color:#795e35;font-size:19px;background:none}
