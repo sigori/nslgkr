@@ -478,8 +478,10 @@ function navigate(p,id=curr){
  if(location.hash===url)render();else location.hash=url;
 }
 function topBar(){
- const links=mobile=>nav.map(([key,t,icon])=>`<button data-page="${key}" class="nav-link" ${key===page?'aria-current="page"':''}>${mobile?ic(icon,22):''}${mobile?({'시즌 정보':'시즌','무장 도감':'무장','전법 도감':'전법','실전 통계':'통계','시뮬레이터':'모의전'}[t]||t):t}</button>`).join('');
- $('#mast').innerHTML=`<button class="brand" data-page="home" aria-label="천하결전 전략실 홈"><img src="./assets/mark.svg" alt=""><span>천하결전</span><b>전략실</b></button><nav class="desktop-links" aria-label="주요 메뉴">${links(false)}</nav><div class="toolbar"><button class="switch" data-info="switch" aria-label="시즌 변경, 현재 시즌 ${curr}">${ic('flag',17)}시즌 ${curr}${ic('down',15)}</button><i></i><button class="tool" data-info="search" aria-label="전체 검색" title="통합 검색 ( / )">${ic('search',23)}</button><button class="tool" data-info="saved" aria-label="저장한 덱" title="저장한 덱">${ic('saved',22)}<em id="savedDot" ${hasSaved()?'':'hidden'}></em></button></div>`;
+ const inServers=worldBook.scope();
+ const serverLink=`<a class="server-shortcut" href="#${curr}/season/servers" aria-label="서버 목록" ${inServers?'aria-current="page"':''}>${ic('world',18)}<span>서버<span class="server-long"> 목록</span></span></a>`;
+ const links=mobile=>nav.map(([key,t,icon])=>`<button data-page="${key}" class="nav-link" ${key===page&&!inServers?'aria-current="page"':''}>${mobile?ic(icon,22):''}${mobile?({'시즌 정보':'시즌','무장 도감':'무장','전법 도감':'전법','실전 통계':'통계','시뮬레이터':'모의전'}[t]||t):t}</button>`).join('');
+ $('#mast').innerHTML=`<button class="brand" data-page="home" aria-label="천하결전 전략실 홈"><img src="./assets/mark.svg" alt=""><span>천하결전</span><b>전략실</b></button><nav class="desktop-links" aria-label="주요 메뉴">${links(false)}</nav><div class="toolbar">${serverLink}<button class="switch" data-info="switch" aria-label="시즌 변경, 현재 시즌 ${curr}">${ic('flag',17)}시즌 ${curr}${ic('down',15)}</button><i></i><button class="tool" data-info="search" aria-label="전체 검색" title="통합 검색 ( / )">${ic('search',23)}</button><button class="tool" data-info="saved" aria-label="저장한 덱" title="저장한 덱">${ic('saved',22)}<em id="savedDot" ${hasSaved()?'':'hidden'}></em></button></div>`;
  $('#mobile').innerHTML=links(true)
 }
 const hashTier=(t)=>!t?'unset':t==='T0'?'red':t.startsWith('T0.3')?'ochre':t.startsWith('T0')?'green':'gray';

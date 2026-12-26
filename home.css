@@ -47,3 +47,44 @@
 .mini-portraits .pcard span{border:1px solid #c6b589}
 .deck-open{display:flex;flex-direction:column}.deck-open>span{width:100%}
 @media(max-width:374px){.lead-nums{font-size:12.5px;gap:5px}.lead h1{gap:4px}}
+
+.server-shortcut{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:5px;white-space:nowrap;min-height:38px;padding:0 10px;border:1px solid #b4cdc4;border-radius:7px;font-size:15px;line-height:1.2;font-weight:700;text-decoration:none;color:var(--jade);transition:background var(--ease),color var(--ease)}
+.server-shortcut:hover{background:#e8f2ed}
+.server-shortcut[aria-current]{background:var(--jade);border-color:var(--jade);color:white}
+@media(min-width:1321px){
+ #mast{gap:min(2vw,32px)}
+ #mast .desktop-links{gap:min(1.55vw,23px)}
+}
+@media(min-width:781px) and (max-width:1320px){
+ #mast{gap:16px}
+ #mast .desktop-links{gap:clamp(9px,1.2vw,16px)}
+ #mast .brand b,#mast .toolbar i{display:none}
+ #mast .toolbar{gap:6px}
+}
+@media(min-width:781px) and (max-width:1060px){
+ #mast{gap:10px}
+ #mast .toolbar{gap:3px}
+ #mast .switch{padding:6px;gap:3px}
+ #mast .switch .i-flag{display:none}
+ #mast .server-shortcut{padding:0 7px;font-size:14px;min-height:34px}
+}
+@media(min-width:781px) and (max-width:880px){
+ #mast .server-shortcut .ico{display:none}
+ #mast .server-shortcut{padding-inline:5px;font-size:13px}
+ #mast .desktop-links{gap:8px}
+}
+@media(max-width:780px){
+ #mast .server-shortcut{min-height:34px;font-size:14px;gap:4px;padding:0 8px}
+ #mast .server-shortcut .ico{width:16px}
+}
+@media(max-width:429px){
+ #mast .brand b{display:none}
+ #mast .server-shortcut{padding-inline:6px;font-size:13px}
+}
+@media(max-width:389px){#mast .server-shortcut .ico{display:none}}
+@media(max-width:359px){
+ #mast .brand img{width:26px}
+ #mast .brand span{font-size:18px}
+ #mast .server-shortcut{min-width:40px;padding:0 6px}
+ #mast .server-shortcut .server-long{display:none}
+}
