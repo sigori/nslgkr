@@ -83,6 +83,13 @@
     <aside class="vs-column">
       <div class="vs-badge">VS</div>
       <div class="run-box">
+        <label for="battleMode">전투 종류</label>
+        <select id="battleMode" aria-describedby="casualtyHint">
+          <option value="pvp">유저 전투</option>
+          <option value="pve">토지·연병장 등</option>
+          <option value="inner">내성 개간</option>
+        </select>
+        <div id="casualtyHint">사망률만 변경</div>
         <label for="runsInput">시뮬레이션 횟수</label>
         <input type="number" id="runsInput" value="10" min="1" max="2000" step="1" />
         <div class="run-presets">
@@ -161,6 +168,23 @@
     </details>
   </section>
 
+  <dialog class="stat-guide" id="statGuide" aria-labelledby="statGuideTitle">
+    <div class="stat-guide-top">
+      <div class="stat-guide-heading">
+        <img id="statGuidePortrait" alt="" hidden />
+        <div>
+          <h2 id="statGuideTitle">스탯 설명</h2>
+          <p id="statGuideUnit"></p>
+        </div>
+      </div>
+      <button type="button" class="stat-guide-close" aria-label="스탯 설명 닫기" autofocus>×</button>
+    </div>
+    <div class="stat-guide-choices" role="group" aria-label="확인할 스탯"></div>
+    <div class="stat-guide-body" tabindex="0" role="region" aria-label="스탯 효과와 계산 과정">
+      <p id="statGuideEffect"></p>
+      <div id="statGuideSteps" aria-live="polite"></div>
+    </div>
+  </dialog>
   <script src="presets.js"></script>
   <script src="battle_report.js"></script>
   <script src="bridge.js"></script>

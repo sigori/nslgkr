@@ -99,7 +99,9 @@ function showBattleReport(host, report, runs, portraits = {}, gameNo = 1) {
   const selectedTurn = () => state.turn==="all" ? end : turns.find(x=>String(x.turn)===state.turn);
   const previousTurn = () => state.turn==="all" || !selectedTurn().turn ? null :
       turns.find(x=>x.turn===selectedTurn().turn-1);
-  const refText = () => state.turn==="all" ? "전투 종료" : state.turn==="0" ? "포진 완료" : label(selectedTurn().turn)+" 종료";
+  const settled = () => state.turn==="all" && report.casualties;
+  const refText = () => settled() ? "전투 종료 후 정산" : state.turn==="all" ? "전투 종료" :
+      state.turn==="0" ? "포진 완료" : label(selectedTurn().turn)+" 종료"+(selectedTurn()===end ? " (정산 전)" : "");
   const matchesTurn = t => state.turn==="all" || String(t.turn)===state.turn;
   const rowSide = (g,e) => e.side || units[e.src]?.side || units[e.dst]?.side || g.side;
   const keysMatch = e => !state.unit || state.unit===e.src || state.unit===e.dst || state.unit===e.owner;
@@ -150,12 +152,13 @@ function showBattleReport(host, report, runs, portraits = {}, gameNo = 1) {
     info.hidden=!state.unit;
     if (!state.unit) {info.replaceChildren(); return;}
     const id=state.unit, u=units[id], z=after[id];
+    const counts=settled() ? report.casualties.units[id] : z;
     const stats=Object.entries(z.stats);
     const kv=([k,v])=>`<span>${html(k)} <b>${number(v)}${["무력","통솔","지력","선공"].includes(k)?"":"%"}</b></span>`;
     const effects=z.effects.map(([k,n,d,src])=>`${html(k)} ${n}중첩 (${html(d)}${src && src!==id?" · "+html(nameOf(src)):""})`);
     info.innerHTML=`<div class="br-overview"><b class="br-${tone(u.side)}">${html(nameOf(id))}</b>
       <span>${refText()} · ${html(u.faction)} ${html(u.troop)} · ${u.grade}돌파</span>
-      <span>부상 ${number(z.wounded)} · 사망 ${number(z.dead)}</span>
+      <span>부상 ${number(counts.wounded)} · 사망 ${number(counts.dead)}</span>
       <span>방어 ${z.guard} · 축력 ${z.charge}</span>
       ${stats.slice(0,4).map(kv).join("")} ${button("unitReset","선택 해제")}</div>
       <details><summary>보정 수치와 보유 효과 ${effects.length}개</summary>
@@ -214,12 +217,28 @@ function showBattleReport(host, report, runs, portraits = {}, gameNo = 1) {
         }).join("")}
       </section>`).join("");
   }
+  function settlementTable() {
+    const c=settled();
+    if (!c) return "";
+    const cols=["dead_during","wounded_before","converted","dead","wounded"];
+    const row=(name,item,cls="")=>`<tr class="${cls}"><th scope="row">${html(name)}</th>${cols.map(k=>
+      `<td class="${k==="dead"?"br-leftover":""}">${number(item[k])}</td>`).join("")}</tr>`;
+    return `<h3>전투 종료 후 정산 · ${html(c.label)}</h3>
+      <p>타격마다 실제 피해의 ${c.during_pct}%가 사망합니다. 남은 부상병의 ${c.after_pct}%가 종료 시 추가로 사망합니다. 최종 사망 수가 결과창의 손실입니다.</p>
+      <div class="br-table-wrap"><table class="br-settlement">
+      <thead><tr>${["장수","전투 중 사망","정산 전 부상","추가 사망","최종 사망","최종 부상"].map(t=>`<th scope="col">${t}</th>`).join("")}</tr></thead>
+      ${bySide.map(([side,team])=>`<tbody class="br-${tone(side)}">
+        ${row(sideName(side)+" 합계",c.sides[side],"br-side-row")}
+        ${team.map(id=>row(units[id].name,c.units[id])).join("")}</tbody>`).join("")}
+      </table></div>`;
+  }
   function renderStats() {
     const prior=previousTurn()?.after;
     const group=timeline.filter(x=>matchesTurn(x.t));
     const section=bySide.map(([side,team])=>{
       const body=team.map(id=>{
         const s=selectedTurn().after[id];
+        const counts=settled() ? report.casualties.units[id] : s;
         const before=prior?prior[id].troops:units[id].initial;
         const relevant=group.filter(({e})=>e.src===id || e.dst===id);
         const sum=(kind, sideKey, test=()=>true) => relevant.reduce((n,{e})=>
@@ -228,15 +247,16 @@ function showBattleReport(host, report, runs, portraits = {}, gameNo = 1) {
         const recover=sum("heal","dst");
         const dealt=sum("damage","src",e=>units[e.dst].side!==side);
         const heal=sum("heal","src");
-        const rows=[before,dealt,lost,heal,recover,s.wounded,s.dead,s.troops];
+        const rows=[before,dealt,lost,heal,recover,counts.wounded,counts.dead,s.troops];
         return `<tr><th scope="row">${button("inspect",html(units[id].name),`data-id="${html(id)}"`)}</th>${rows.map((v,n)=>`<td class="${["","","br-loss","br-gain","br-gain","","","br-leftover"][n]}">${number(v)}</td>`).join("")}</tr>`;
       }).join("");
       return `<tbody class="br-${tone(side)}"><tr><th class="br-side-row" colspan="9">${sideName(side)}</th></tr>${body}</tbody>`;
     }).join("");
     area.innerHTML=`<div class="br-readout"><h3>${state.turn==="all"?"선택 경기 전체":label(selectedTurn().turn)} · 장수별 병력</h3>
-      <p>피해는 적에게 실제로 준 피해, 손실은 회복 전 받은 피해입니다. 부상·사망은 ${refText()} 기준입니다.</p>
-      <div class="br-table-wrap"><table><thead><tr>${["장수","시작","준 피해","손실","준 치유","받은 치유","부상","사망","잔여"].map(t=>`<th scope="col">${t}</th>`).join("")}</tr></thead>${section}</table></div>
-      <p>시작 병력 − 손실 + 받은 치유 = 잔여 병력. 합동 타격은 실제 타격자 기준이며 전법 보유자 기준의 평균 통계와 다를 수 있습니다.</p>
+      <p>받은 피해는 치유 전 누적 피해입니다. 부상·사망은 ${refText()} 기준입니다.</p>
+      <div class="br-table-wrap"><table><thead><tr>${["장수","시작","준 피해","받은 피해","준 치유","받은 치유","부상","사망","잔여"].map(t=>`<th scope="col">${t}</th>`).join("")}</tr></thead>${section}</table></div>
+      <p>시작 병력 − 받은 피해 + 받은 치유 = 잔여 병력. 합동 타격은 실제 타격자 기준이며 전법 보유자 기준의 평균 통계와 다를 수 있습니다.</p>
+      ${settlementTable()}
       <h3>전법별 시전·타격·치유</h3>
       <p>시전은 전법 통계에서 집계한 횟수입니다. 타격은 실제로 적 병력이 감소한 횟수입니다. 별도로 세지 않은 시전은 ‘—’로 표시합니다.</p>
       <div class="br-skills">${ids.map(id=>{
@@ -500,7 +520,8 @@ function mountBattleReports(chooser, host, data, portraits, payload) {
   }
   function caption(g) {
     const fmt = n=>n.toLocaleString("ko-KR");
-    return `병력 손실  아군 ${fmt(g.loss.왼쪽)}  ·  적군 ${fmt(g.loss.오른쪽)}`;
+    if (g.dead) return `최종 사망(손실)  아군 ${fmt(g.dead.왼쪽)}  ·  적군 ${fmt(g.dead.오른쪽)}`;
+    return `병력 감소  아군 ${fmt(g.loss.왼쪽)}  ·  적군 ${fmt(g.loss.오른쪽)}`;
   }
   async function choose() {
     const index = Number(list.value), g=games[index];
@@ -524,6 +545,8 @@ function mountBattleReports(chooser, host, data, portraits, payload) {
         const slots=Object.keys(first.units);
         if (rep.seed!==g.seed || rep.winner!==g.winner || end.turn!==g.turns ||
             rep.loss.왼쪽!==g.loss.왼쪽 || rep.loss.오른쪽!==g.loss.오른쪽 ||
+            (g.dead && (rep.casualties?.mode!==first.casualties?.mode ||
+              Object.keys(g.dead).some(sd=>rep.casualties?.sides[sd]?.dead!==g.dead[sd]))) ||
             slots.some((id,i)=>rep.units[id]?.name!==first.units[id].name ||
               end.after[id]?.troops!==g.remaining[i])) {
           throw new Error("재현 결과가 달라 기존 전보를 유지합니다. 시뮬레이션을 다시 실행하세요.");

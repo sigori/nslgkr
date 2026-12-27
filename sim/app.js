@@ -856,7 +856,10 @@ function renderSide(side) {
               ${STAT_OPTS.slice(1).map(k=> {
                 const value = u.속성배분?.[k] || 0;
                 return `<div class="stat-cell" data-stat="${k}">
-                  <span class="stat-label">${k}</span><output class="stat-total" aria-label="${k} 능력치">–</output>
+                  <button type="button" class="stat-open" aria-haspopup="dialog" aria-controls="statGuide"
+                          aria-label="${escapeHtml(u.이름)} ${k} 설명" title="${STAT_HELP[k]}">
+                    <span class="stat-label">${k}</span><output class="stat-total" aria-label="${k} 능력치">–</output>
+                  </button>
                   <div class="point-box">
                     <input class="mini-input f-al-${k}" type="number" aria-label="${k} 배분" min="0" max="100" step="1" inputmode="numeric" value="${value}" title="${k}에 배분한 포인트">
                     <div class="point-steps">
@@ -871,6 +874,8 @@ function renderSide(side) {
         <div class="alloc-head">
           <span class="alloc-rem${left<0?" alloc-over":""}" id="rem-${side}-${idx}">잔여 ${left} / ${points}</span>
           ${u.스탯메모 ? `<span class="alloc-memo" title="${escapeHtml(u.스탯메모)}">추천 ${escapeHtml(u.스탯메모.replace(/^전부 /,""))}</span>` : ""}
+          <button type="button" class="stat-more" aria-haspopup="dialog" aria-controls="statGuide"
+                  aria-label="${escapeHtml(u.이름)} 스탯 설명" title="스탯 효과와 계산 과정"><span>스탯 설명</span></button>
           <button type="button" class="mini-btn f-alloc-reset" aria-label="스탯 배분 초기화" title="배분 초기화">초기화</button>
         </div>
         <div class="meta-tags">
@@ -974,10 +979,7 @@ function bindCardEvents(side) {
       else {
         ++previewId[side];
         remEl.textContent="초과 "+(-rem)+" / "+mx;
-        for (const total of card.querySelectorAll(".stat-total")) {
-          total.textContent="–";
-          total.title="초과한 포인트를 줄이면 다시 계산합니다.";
-        }
+        setStatPreview(side, null, u.이름 + "의 초과한 포인트를 줄이면 다시 계산합니다.");
       }
     };
 
@@ -995,8 +997,14 @@ function bindCardEvents(side) {
       e.target.value = u.레벨;
       updateAllocUI();
     });
+    card.querySelector(".stat-more").addEventListener("click", () => {
+      const stats = statPreviews[side]?.units?.[idx]?.stats || u.속성배분;
+      const best = STAT_OPTS.slice(1).reduce((a, b) => (stats?.[b] || 0) > (stats?.[a] || 0) ? b : a);
+      openStatGuide(side, idx, best);
+    });
     card.querySelectorAll(".stat-cell").forEach(cell => {
       const stKey = cell.dataset.stat;
+      cell.querySelector(".stat-open").addEventListener("click", () => openStatGuide(side, idx, stKey));
       const input = cell.querySelector("input");
       input.addEventListener("input", () => {
         const points = Math.min(100, Math.max(0,Math.trunc(Number(input.value)||0)));
@@ -1075,9 +1083,130 @@ function bindCardEvents(side) {
   });
 }
 
+const STAT_HELP = {
+  무력: "일반 공격과 대부분의 병기 피해를 높입니다. 상대의 통솔이 높을수록 같은 무력으로 주는 피해가 줄어듭니다.",
+  지력: "책략 피해를 높이고 받는 책략 피해를 줄입니다. 책략 방어에는 간파 적용 후의 지력과 통솔의 평균을 씁니다. 일부 회복 전법도 지력의 영향을 받습니다.",
+  통솔: "일반 공격과 병기 피해를 줄이고, 지력과 함께 책략 피해도 줄입니다. 관통은 병기 방어에 쓰는 통솔을 낮춥니다. 일반 공격의 기본 표적 확률은 진형과 생존 위치로 정해집니다.",
+  선공: "같은 편에서는 선공이 높은 순으로 행동합니다. 양측에서 다음 차례인 두 무장 중 선공이 높은 쪽이 먼저 움직일 확률이 높습니다. ‘선봉의 사수’로 줄이는 피해량에도 영향을 줍니다.",
+};
+const statPreviews = {left: null, right: null};
+let statGuide, statChoices;
+const statNames = STAT_OPTS.slice(1);
+
+function openingStat(unit, key) {
+  // 표시용으로 소수 첫째 자리까지 반올림한 stats를 다시 반올림하면 1점 차이 날 수 있다.
+  const info = unit?.stat_details?.[key];
+  return info?.steps.at(-1)?.value ?? info?.base ?? unit?.stats?.[key];
+}
+
+function setStatPreview(side, units, message = "") {
+  statPreviews[side] = {units, message};
+  // 요청 중에는 이전 편성의 원장을 열지 않는다. 실패하면 카드의 수치도 지운다.
+  if (units || message) {
+    document.querySelectorAll(`#${side}-cards .unit-card`).forEach(card => {
+      const unit = units?.[Number(card.dataset.idx)];
+      card.querySelectorAll(".stat-cell").forEach(cell => {
+        const k = cell.dataset.stat;
+        const value = openingStat(unit, k);
+        const button = cell.querySelector(".stat-open");
+        const label = Number.isFinite(value) ? `${k} ${value.toFixed(2)}` : k;
+        cell.querySelector(".stat-total").textContent = Number.isFinite(value) ? Math.round(value) : "–";
+        button.title = `${label} · ${STAT_HELP[k]}\n${message || "눌러서 계산 과정 보기"}`;
+        button.setAttribute("aria-label", `${STATE[side].장수[card.dataset.idx].이름} ${label} 설명`);
+      });
+    });
+  }
+  if (statGuide.open && statGuide.dataset.side === side) renderStatGuide();
+}
+
+function openStatGuide(side, idx, key) {
+  const u = STATE[side].장수[idx];
+  const g = META.generals[u.이름];
+  const row = META.formations[STATE[side].진형]?.slots[String(idx + 1)] || "";
+  Object.assign(statGuide.dataset, {side, idx, key});
+  document.getElementById("statGuideTitle").textContent = u.이름 + " 스탯 설명";
+  document.getElementById("statGuideUnit").textContent =
+    `${side === "left" ? "아군" : "적군"} · ${u.레벨}레벨 · ${u.돌파}돌파 · ${STATE[side].진형} ${row}`;
+  const img = document.getElementById("statGuidePortrait");
+  img.hidden = !g?.portrait;
+  if (g?.portrait) img.src = "../assets/heroes/" + encodeURIComponent(g.portrait);
+  renderStatGuide();
+  statGuide.showModal();
+}
+
+function renderStatGuide() {
+  const {side, idx, key} = statGuide.dataset;
+  const u = STATE[side].장수[idx];
+  const preview = statPreviews[side];
+  const data = preview?.units?.[idx];
+  const info = data?.stat_details?.[key];
+  for (const button of statChoices.children) {
+    const k = button.dataset.key;
+    const value = openingStat(data, k);
+    button.setAttribute("aria-pressed", String(k === key));
+    button.querySelector("b").textContent = Number.isFinite(value) ? Math.round(value) : "–";
+  }
+  statGuide.querySelector(".stat-guide-body").scrollTop = 0;
+  document.getElementById("statGuideEffect").textContent = STAT_HELP[key];
+  const panel = document.getElementById("statGuideSteps");
+  if (!info) {
+    panel.textContent = preview?.message || (data ? "계산 과정은 시뮬레이터 서버를 업데이트한 뒤 확인할 수 있습니다." : "능력치를 계산하고 있습니다.");
+    return;
+  }
+  const fmt = value => Number(value).toFixed(2);
+  const signed = value => (value >= 0 ? "+" : "−") + fmt(Math.abs(value));
+  const end = openingStat(data, key);
+  const limit = maxAllocPoints(u);
+  const spent = statNames.reduce((n,k) => n + Number(u.속성배분?.[k] || 0), 0);
+  panel.innerHTML = `
+    <div class="stat-guide-summary">
+      <h3>${key} 계산 과정</h3>
+      <span>레벨당 ${signed(info.growth)}</span>
+    </div>
+    <table aria-label="${key} 단계별 변동">
+      <thead><tr><th scope="col">적용 항목</th><th scope="col">증감</th><th scope="col">누적</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">${Number(u.레벨)}레벨 기본</th><td>–</td><td>${fmt(info.base)}</td></tr>
+        ${info.steps.map(step => `<tr>
+          <th scope="row">${escapeHtml(step.label)}${step.note ? `<small>${escapeHtml(step.note)}</small>` : ""}</th>
+          <td class="${step.delta < 0 ? "stat-decrease" : "stat-increase"}">${signed(step.delta)}</td>
+          <td>${fmt(step.value)}</td>
+        </tr>`).join("")}
+      </tbody>
+      <tfoot><tr><th scope="row">포진 ${key}</th><td>${signed(end - info.base)}</td><td>${fmt(end)}</td></tr></tfoot>
+    </table>
+    <div class="stat-guide-points"><b>배분 포인트 ${spent} / ${limit}</b>
+      <span>10레벨마다 10점, 돌파마다 10점</span></div>
+    <p class="stat-guide-note">표의 각 수치는 소수 둘째 자리까지, 카드에는 정수로 반올림해 표시합니다. 전투 시작 후 전법에 따라 수치가 달라질 수 있습니다.</p>`;
+}
+
+function bindStatGuide() {
+  statGuide = document.getElementById("statGuide");
+  statChoices = statGuide.querySelector(".stat-guide-choices");
+  for (const key of statNames) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.key = key;
+    button.innerHTML = `${key}<b></b>`;
+    button.addEventListener("click", () => {
+      statGuide.dataset.key = key;
+      renderStatGuide();
+    });
+    statChoices.append(button);
+  }
+  statGuide.querySelector(".stat-guide-close").addEventListener("click", () => statGuide.close());
+  document.getElementById("statGuidePortrait").addEventListener("error", e => { e.target.hidden = true; });
+  statGuide.addEventListener("click", e => {
+    if (e.target !== statGuide) return;
+    const r = statGuide.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) statGuide.close();
+  });
+}
+
 const previewId = {left: 0, right: 0};
 async function refreshPreview(side) {
   const ticket = ++previewId[side];
+  setStatPreview(side, null);
   document.getElementById(`${side}-deck-message`).textContent = "";
   try {
     const preview = stateToApiDeck(STATE[side]);
@@ -1090,22 +1219,19 @@ async function refreshPreview(side) {
     });
     if (!resp.ok) {
       const error = await resp.json();
-      if (ticket === previewId[side]) document.getElementById(`${side}-deck-message`).textContent = error.error;
+      if (ticket === previewId[side]) {
+        const message = error.error || "편성을 확인해 주세요.";
+        document.getElementById(`${side}-deck-message`).textContent = message;
+        setStatPreview(side, null, message);
+      }
       return;
     }
     const data = await resp.json();
     if (ticket !== previewId[side]) return;
-    data.units.forEach((u, idx) => {
-      const box = document.getElementById(`stats-${side}-${idx}`);
-      if (!box) return;
-      for (const cell of box.querySelectorAll(".stat-cell")) {
-        const total = cell.querySelector(".stat-total");
-        const value = u.stats[cell.dataset.stat];
-        total.textContent = Math.round(value);
-        total.title = cell.dataset.stat + " " + value + " · 포진 보정 포함";
-      }
-    });
+    setStatPreview(side, data.units);
   } catch (err) {
+    if (ticket !== previewId[side]) return;
+    setStatPreview(side, null, "능력치를 계산하지 못했습니다. 편성을 확인해 주세요.");
     if (err.name !== "AbortError" && ticket === previewId[side])
       document.getElementById(side+"-deck-message").textContent = "능력치 계산에 실패했습니다. " + err.message;
   }
@@ -1259,8 +1385,10 @@ function renderResults(data, sentPayload) {
     <div class="win-numbers">
       <div class="win-left">아군 승률 ${s.left_win_rate}% <small style="font-size:12px;color:#94a3b8" title="승패가 결정된 전투만 집계합니다.">(무승부 제외 ${sheetRate})</small></div>
       <div class="win-center">
-        <strong>${s.runs}회 시뮬레이션</strong> · 무승부 ${s.draw_rate}% · 평균 ${s.avg_turns}턴<br/>
-        평균 병력 손실 · 아군 ${s.left_avg_loss.toLocaleString()} vs 적군 ${s.right_avg_loss.toLocaleString()}
+        <strong>${s.runs}회 시뮬레이션</strong> · 무승부 ${s.draw_rate}% · 평균 ${s.avg_turns}턴 · 시드 ${sentPayload.seed}<br/>
+        ${escapeHtml(s.battle_label)} · 사망률은 전투 중 ${s.during_pct}%, 종료 후 부상병의 ${s.after_pct}%<br/>
+        평균 병력 감소 · 아군 ${s.left_avg_loss.toLocaleString()} vs 적군 ${s.right_avg_loss.toLocaleString()}<br/>
+        평균 병력 손실 · 아군 ${s.left_avg_dead.toLocaleString()} vs 적군 ${s.right_avg_dead.toLocaleString()} (최종 사망)
       </div>
       <div class="win-right">적군 승률 ${s.right_win_rate}%</div>
     </div>
@@ -1510,7 +1638,10 @@ async function runBattle() {
     const sentPayload = {
       left: stateToApiDeck(STATE.left),
       right: stateToApiDeck(STATE.right),
+      battle_mode: document.getElementById("battleMode").value,
       runs,
+      // 실행마다 새 시드를 쓴다. 판별로 1씩 늘리므로 범위를 넓게 잡아 묶음이 겹치지 않게 한다.
+      seed: 1 + Math.floor(Math.random() * 1e9),
     };
     const resp = await BattleEngine.request("/api/simulate", {
       method: "POST",
@@ -1540,6 +1671,7 @@ async function runBattle() {
 }
 
 async function init() {
+  bindStatGuide();
   const resp = await fetch("meta.json");
   META = await resp.json();
   bindSeasonOverview();
@@ -1604,6 +1736,7 @@ async function init() {
     });
   });
 
+  document.getElementById("battleMode").addEventListener("change", clearBattle);
   document.getElementById("battleBtn").addEventListener("click", runBattle);
 }
 
