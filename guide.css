@@ -1023,3 +1023,166 @@ ol.cb7-days{list-style:none;margin:20px 0 18px;padding:0}
  .ws-item .ws-code{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 6px}
  .ws-item .ws-code small{word-break:keep-all}
 }
+
+/* Season 5 battlefield guide */
+.rg-start.hm-entry{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rg-map .rg-head{padding-block:24px}
+.rg-map .rg-head h1{margin-block:7px}
+.rg-map .rg-head p{max-width:88%}
+.rg-map .rg-content{padding-top:20px}
+.hm-host{--border:#d8dfd8;--ink:#203e37;line-height:1.55}
+.hm-device{border:1px solid var(--border);border-radius:14px;background:#fff;overflow:hidden}
+.hm-device button{font-weight:690;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.hm-device button:focus-visible,.hm-device select:focus-visible,.hm-map:focus-visible{outline:3px solid #18796b;outline-offset:-3px}
+.hm-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px;background:#f1f4f0;border-bottom:1px solid #e5ebe5}
+.hm-modes button{font-size:16px;min-height:44px;border-radius:9px;color:#54675f}
+.hm-modes button[aria-pressed=true]{background:var(--jade);color:white;box-shadow:0 2px 6px #00291a17}
+.hm-picks{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 8px;gap:4px}
+.hm-picks button{min-height:38px;padding:5px 13px;border-radius:7px;line-height:1.2;font-size:15px;border:1px solid transparent}
+.hm-picks i,.hm-legend i{background:var(--lane,#15695f);width:8px;height:8px;border-radius:50%;display:inline-block}
+.hm-picks button[aria-pressed=true]{background:#e7f2eb;border-color:#b6cfc0;color:#0e5046}
+.hm-picks[data-kind=route] button:nth-child(n+5)[aria-pressed=true]{background:#fceee5;color:#8f391f;border-color:#efc2aa}
+.hm-screen{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#fffdf4 0%,#f9f5e9 64%,#f3edde 100%);border-block:1px solid #e7dfcb}
+.hm-host[data-view=palace] .hm-lines,.hm-quiet .hm-line,.hm-host .hm-key-detail{display:none}
+.hm-device:has(.hm-detail) .hm-key-detail{display:inline-flex;color:#354180}
+.hm-lines{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:670;accent-color:var(--jade);cursor:pointer}
+.hm-lines input{width:17px;height:17px;margin:0}
+.hm-map{display:block;width:100%;height:clamp(414px,57vh,610px);height:clamp(414px,57dvh,610px);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-3px}
+.hm-label{font-family:Pret,"Malgun Gothic",sans-serif;letter-spacing:-.035em;font-weight:790;text-anchor:middle;dominant-baseline:central;stroke:#fff9ec;paint-order:stroke fill;stroke-linejoin:round}
+.hm-region{font-family:Serif,Pret,"Malgun Gothic",serif;font-weight:860}
+.hm-dim{opacity:.34}
+.hm-detail .hm-pin{stroke-width:2}
+.hm-fine,.hm-medium,.hm-detail .hm-wide{display:none}
+.hm-detail .hm-fine,.hm-near .hm-medium{display:inline}
+.hm-equipment{opacity:.76}
+.hm-map [data-hm-path],.hm-map [data-hm-site],.hm-map [data-hm-go]{cursor:pointer}
+.hm-map.hm-drag,.hm-dialog .hm-map{cursor:grab;touch-action:none}
+.hm-map.hm-drag:active{cursor:grabbing}
+.hm-toolbar,.hm-zoom{display:flex;flex:none;border:1px solid #d3d6c9;border-radius:10px;box-shadow:0 2px 7px #352d1814;overflow:hidden;background:#fffef9f5;color:#24453d}
+.hm-controls{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fcfcf9;border-bottom:1px solid #e4e8de}
+.hm-controls label{min-width:0;margin-right:auto}
+.hm-toolbar button{min-height:40px;min-width:40px;padding:5px 12px;font-size:14px}
+.hm-zoom{align-items:stretch}
+.hm-zoom button{font-size:21px;width:48px;height:42px;line-height:1;font-variant-numeric:tabular-nums}
+.hm-zoom button:disabled{color:#95998d;cursor:default}
+.hm-zoom [data-hm-cmd=reset]{white-space:nowrap;font-size:13px;border-inline:1px solid #e5e4dd}
+.hm-legend,.hm-legend span,.hm-tools,.hm-controls label{display:flex;align-items:center}
+.hm-legend{justify-content:center;flex-wrap:wrap;gap:6px 15px;font-size:14px;color:var(--ink)}
+.hm-legend span{gap:5px}
+.hm-legend svg{width:22px;height:22px}
+.hm-legend span:nth-child(2) i{background:#ac492d}
+.hm-tools{justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:10px 12px;font-size:14px}
+.hm-controls label{position:relative;border:1px solid #cbd7cf;background:#fff;border-radius:8px;color:var(--jade);font-weight:650}
+.hm-controls label svg{position:absolute;pointer-events:none;left:10px}
+.hm-controls label .i-down{left:auto;right:9px}
+.hm-controls select{border-radius:8px;min-height:37px;max-width:100%;padding:4px 31px 4px 33px;appearance:none;cursor:pointer}
+.hm-status{font-weight:650;color:#52695f}
+.hm-host .hm-sub{font-size:14px;color:#586b61;margin:10px 0 16px}
+.hm-note{background:#eef4ef;border-radius:10px;padding:16px 19px;margin:16px 0 11px}
+.hm-note strong{color:#104d43;font-size:17px}
+.hm-note p,.hm-more p,.hm-credit p{margin:5px 0 0}
+.hm-host .hm-info h2{margin:24px 0 0}
+.hm-itineraries{border-block:1px solid var(--border)}
+.hm-itineraries button{padding:13px 4px;display:grid;grid-template-columns:60px 1fr 20px;gap:10px;text-align:left;width:100%;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+.hm-itineraries button+button{border-top:1px solid #eceee9}
+.hm-itineraries button b{color:var(--lane);border-left:3px solid var(--lane);padding-left:11px}
+.hm-more{border:1px solid var(--border);border-radius:12px;padding:0 18px;margin:17px 0}
+.hm-more summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;font-weight:700;color:var(--jade)}
+.hm-more summary::-webkit-details-marker{display:none}
+.hm-more[open] summary svg{transform:rotate(180deg)}
+.hm-more[open]{padding-bottom:18px}
+.hm-more dl,.hm-more dd{margin:0}
+.hm-more dt{margin:7px 0 3px;font-weight:730;color:var(--ink)}
+.hm-walk{font-size:14px;margin-top:18px}
+.hm-more .hm-walk h3{font-size:16px}
+.hm-walk>div{display:grid;grid-template-columns:minmax(0,1fr) 56px 90px;gap:8px;align-items:center;border-top:1px solid #e5eae4;padding:9px 0}
+.hm-walk>div>:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.hm-credit{color:#59675e;font-size:14px;line-height:1.65;margin-top:24px}
+.hm-credit strong{color:var(--ink);font-size:15px}
+.hm-credit .rg-links{margin-top:10px}
+body:has(.hm-dialog[open]){overflow:hidden}
+.hm-dialog{width:min(1420px,98vw);height:96vh;height:96dvh;max-width:none;max-height:none;margin:auto;padding:0;background:white;color:inherit;border:0;border-radius:15px;overflow:auto}
+.hm-dialog::backdrop{background:#102b28bd;backdrop-filter:blur(3px)}
+.hm-dialog .hm-device{height:100%;border:0;display:grid;grid-template-rows:auto auto minmax(200px,1fr) auto auto;overflow:auto}
+.hm-dialog .hm-map{height:100%;position:absolute;inset:0}
+.hm-dialog .hm-toolbar{z-index:1}
+.hm-entry-link{display:flex;align-items:center;gap:11px;width:100%;border:1px solid #ccded3;border-radius:11px;padding:13px 15px;color:var(--jade);background:#f6faf6;margin:0 0 18px;font-weight:720;text-align:left}
+.hm-entry-link .i-right{margin-left:auto}
+.hm-entry-link small{font-weight:530;color:#53695e;font-size:14px}
+.hm-homeart{background:#f5eddb;display:grid;place-items:center}
+.hm-homeart>svg{display:block;width:100%;height:100%}
+@media(hover:hover){
+ .hm-map .hm-dim:hover{opacity:1}
+ .hm-controls button:enabled:hover,.hm-itineraries button:hover,.hm-modes button[aria-pressed=false]:hover,.hm-picks button[aria-pressed=false]:hover,.hm-entry-link:hover{background:#e6f1e9;color:#154e45}
+}
+@media(max-width:1050px){
+ .hm-picks button{padding-inline:9px}
+ .hm-picks{gap:2px}
+ .hm-legend{gap:5px 15px}
+}
+@media(max-width:780px){
+ .rg-map .rg-head{padding-block:13px}
+ .rg-map .rg-head>div{display:none}
+ .rg-map .rg-head h1{margin:0 0 4px}
+ .rg-map .rg-head p{font-size:14px}
+ .rg-map .rg-content{padding-top:14px}
+ .rg-map .rg-head p{max-width:92%}
+ .hm-device{border-radius:11px}
+ .hm-map{height:clamp(310px,94vw,510px)}
+ .hm-host>.hm-device{margin-inline:-8px}
+ .hm-modes button{min-height:40px;font-size:15px}
+ .hm-picks button{font-size:14px;padding:4px 7px;gap:4px}
+ .hm-picks{padding:6px 3px;gap:1px}
+ .hm-picks i{width:6px;height:6px}
+ .hm-legend,.hm-tools{font-size:13px;gap:5px 12px}
+ .hm-legend{padding:9px 5px}
+ .hm-tools{padding:8px 10px}
+ .hm-legend svg{width:18px;height:18px}
+ .hm-controls select{min-height:38px}
+ .hm-more{font-size:14px;padding-inline:12px}
+ .hm-note{padding:14px 15px}
+ .hm-note strong{font-size:16px}
+ .hm-itineraries button{grid-template-columns:48px 1fr 15px;gap:7px;font-size:14px}
+ .hm-itineraries button b{padding-left:6px}
+ .hm-controls{gap:4px;padding:6px}
+ .hm-toolbar button{padding:4px}
+ .hm-toolbar span,.hm-entry-link small{display:none}
+ .hm-zoom button{width:38px;height:38px}
+ .hm-zoom [data-hm-cmd=reset]{width:43px;font-size:12px}
+ .hm-dialog{height:100vh;height:100dvh;width:100%;border-radius:0;padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}
+ .hm-dialog .hm-device{border-radius:0}
+ .hm-entry-link{font-size:15px;margin-bottom:15px}
+}
+@media(max-width:540px){
+ .hm-picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ .hm-picks[data-kind=route]{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .hm-picks button{padding-inline:0;font-size:clamp(12px,3.5vw,15px)}
+ .hm-status{flex-basis:100%;text-align:center;font-size:12px}
+ .hm-tools{justify-content:center;padding:3px 4px 8px}
+ .hm-legend{padding:4px 0 0}
+ .hm-picks[data-kind=route] i{display:none}
+ .hm-controls select{font-size:14px}
+ .hm-legend{font-size:12px;gap:5px 10px}
+ .hm-legend span{gap:3px}
+ .hm-host .hm-sub{font-size:13px}
+ .hm-lines{font-size:12px}
+ .hm-walk>div{grid-template-columns:minmax(0,1fr) 42px 77px;gap:5px;font-size:13px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .hm-dialog .hm-device{grid-template-columns:minmax(0,1fr) 168px;grid-template-rows:auto auto minmax(0,1fr) auto}
+ .hm-dialog .hm-screen{grid-row:1 / 5;grid-column:1}
+ .hm-dialog .hm-picks,.hm-dialog .hm-modes,.hm-dialog .hm-controls,.hm-dialog .hm-tools{grid-column:2;display:flex;flex-wrap:wrap;align-content:start;padding:3px;gap:2px}
+ .hm-dialog .hm-controls,.hm-dialog .hm-tools{justify-content:center}
+ .hm-dialog .hm-controls button{height:31px;min-height:31px;width:34px;min-width:30px;padding:0}
+ .hm-dialog .hm-controls select{min-height:30px}
+ .hm-dialog .hm-controls [data-hm-cmd=reset]{font-size:11px;width:38px}
+ .hm-dialog .hm-toolbar span{display:none}
+ .hm-dialog .hm-controls label{width:100%}
+ .hm-dialog .hm-legend{font-size:11px;gap:2px 6px}
+ .hm-dialog .hm-status{display:none}
+ .hm-dialog .hm-modes button,.hm-dialog .hm-picks button{padding:2px 6px;min-height:32px;font-size:13px}
+}
+@media(max-width:780px){
+ .rg-start.hm-entry{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .rg-start.hm-entry button{padding:10px 2px;font-size:13px}
+}

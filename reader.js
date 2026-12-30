@@ -34,12 +34,439 @@ const seasonEdition=(()=>{
   return {alias,tag,line,matrix,footer};
 })();
 
+// Season 5. The three independent schematic views use their own 0–1000 display grids.
+// The guide owns the Korean region pairings, gate schedules and reference links.
+const hanMap=(()=>{
+  const guide=id=>window.SEASON_GUIDE.find(c=>c.id===id);
+  const pairing=guide('overview').blocks.find(b=>b.type==='table'&&b.labels.includes('시작 지역')).rows;
+  const openings=guide('palace').blocks.find(b=>b.type==='table').rows;
+  const north='#15695f',south='#ac492d',gold='#88601b',ink='#263e38';
+  const paths=[
+    // id, start, 13, pass, 18, direction of support, displayed points on field and perimeter, distances in tiles
+    ['sangdang','상당','온현','맹진관','평현','평음',
+      [[425,135],[414,355],[455,400],[470,428]],[[392,171],[433,248],[310,330]],
+      [['맹진관','평현',56],['맹진관','평음',203],['광양문','직리북 궐문',67]]],
+    ['wigun','위군','무덕','오사진','공현','',
+      [[617,209],[647,383],[604,390],[585,407]],[[803,238],[742,266],[566,216]],
+      [['오사진','공현',49],['하문','천연지 궐문',94],['천연지 궐문','집금오 궐문',115],['천연지 궐문','적천 궐문',114]]],
+    ['jinryu','진류','호정','호뢰관','성고','연수성',
+      [[844,441],[658,551],[632,531],[606,525]],[[855,597],[782,565],[682,690]],
+      [['호뢰관','성고',51],['호뢰관','연수성',209],['중동문','관서 궐문',68]]],
+    ['pyeongji','평지','동원','소평진','하음','평음',
+      [[152,436],[306,484],[350,466],[379,478]],[[146,391],[223,435],[310,330]],
+      [['소평진','하음 성터',54],['소평진','평음',217],['광양문','호분위 궐문',68]]],
+    ['namyang','남양','신안','함곡관','하남','',
+      [[500,866],[313,617],[354,620],[377,596]],[[205,780],[262,740],[437,780]],
+      [['함곡관','하남',51],['평성문','소원북 궐문',83],['소원북 궐문','직리동 궐문',110],['소원북 궐문','조회전 궐문',110]]],
+    ['yeongcheon','영천','양성','환원관','구씨','연수성',
+      [[771,645],[519,665],[521,637],[511,610]],[[605,850],[570,776],[682,690]],
+      [['환원관','구씨',60],['환원관','연수성',219],['중동문','고묘 궐문',67]]]
+  ].map(([id,name,town,gate,city,flank,field,rim,walk],i)=>{
+    const [side,,area]=pairing.find(row=>row[1]===name);
+    return {id,name,side,area,town,gate,city,flank,field,rim,walk,color:i<3?north:south};
+  });
+  // Each start has two border passes. The paired symbols are decree-linked strongholds.
+  const passes=[
+    [['형성',318,251,344,415],['맹문애',435,251,451,324]],
+    [['남구',488,215,614,366],['업성',695,315,649,355]],
+    [['산조',713,344,683,522],['개봉',818,493,685,584]],
+    [['경향',114,538,283,569],['익성',244,453,251,524]],
+    [['석현',342,768,211,642],['노양',406,766,373,679]],
+    [['장사',690,608,584,653],['곤양',652,719,473,717]]
+  ];
+  const districts=[
+    // Start region and resource region share a hue. Edges serve as schematic boundaries.
+    ['M500 15 574 89 497 203 438 268 293 265 257 258Z','M257 258 293 265 438 268 469 365 365 486 257 454Z'],
+    ['M574 89 788 303 700 341 625 300 512 267 476 231 497 203Z','M438 268 476 231 512 267 625 300 700 341 672 432 636 468 469 365Z'],
+    ['M788 303 985 500 919 566 824 536 757 462 700 341Z','M700 341 757 462 824 536 723 579 660 636 587 612 636 468 672 432Z'],
+    ['M257 258 257 454 172 528 80 565 15 500Z','M80 565 172 528 257 454 365 486 310 623 172 657Z'],
+    ['M318 803 395 780 460 800 630 815 594 891 500 985Z','M172 657 310 623 440 721 395 780 318 803Z'],
+    ['M824 536 919 566 594 891 630 815 642 741 671 699 660 636 723 579Z','M440 721 587 612 660 636 671 699 642 741 630 815 460 800 395 780Z']
+  ];
+  const gates=[
+    ['상서문',569,42],['하문',859,129],['곡문',949,417],['상동문',813,601],
+    ['중동문',755,752],['선평문',615,803],['개양문',430,939],['평성문',147,847],
+    ['진문',52,568],['서양문',184,383],['광양문',236,231],['옹문',390,176]
+  ].map(([name,x,y])=>[name,x,y,openings.find(([time,list])=>list.split(' · ').includes(name))[0].split('일')[0]]);
+  const halls=[['덕양전',652,340],['사직',500,493],['운대전',345,650]];
+  const palaces=[['탁룡원',622,110],['보광리',808,183],['위위부',442,233],['금시',286,283],['태창',881,373],['직리',239,436],['영안궁',759,551],['직리원',122,615],['영화리',710,706],['사공부',560,755],['소원',198,798],['태위부',382,871]];
+  const inside=[['광풍원',752,131],['우림위',493,179],['방림원',859,238],['호분위',390,282],['직리북',289,384],['직리남',187,487],['무고',813,501],['고묘',710,602],['소원서',143,750],['소원동',251,852],['관서',609,703],['사도부',508,805]];
+  const strongholds=[['천연지',755,236],['집금오',495,285],['적천',706,496],['직리동',292,491],['소원북',249,750],['조회전',505,702]];
+  // Positions of facility symbols measured on the corresponding W10 battlefield.
+  const towers=[[312,305],[153,616],[169,644],[194,670],[214,634],[238,612],[221,592],[244,568],[259,658],[308,582],[380,500],[369,442],[395,430],[391,456],[436,387],[448,360],[463,383],[507,372],[589,300],[574,234],[599,209],[619,225],[642,202],[625,140],[652,157],[677,182],[665,247],[371,588],[408,627],[466,492],[504,529],[498,454],[537,496],[595,363],[632,400],[340,738],[416,688],[329,803],[355,830],[384,834],[362,783],[387,760],[407,777],[430,753],[497,616],[540,603],[555,626],[567,600],[608,557],[612,532],[633,548],[622,489],[695,406],[747,329],[768,374],[791,352],[761,420],[785,396],[811,318],[837,342],[853,370],[679,688]];
+  const bridges=[[519,209],[525,271],[419,310],[472,314],[731,159],[717,217],[782,266],[839,268],[314,416],[322,476],[216,516],[269,519],[740,483],[776,479],[686,527],[674,580],[179,731],[212,729],[277,777],[285,838],[538,688],[572,685],[483,731],[471,787]];
+  const towns=[["포자",197,333,8],["양릉",222,404,8],["북굴",109,423,8],["평양",168,424,10],["동원",304,480,13],["임분",151,499,8],["문희",201,529,13],["안읍",233,583,15],["대양",181,609,13],["신안",312,619,13],["홍농",295,657,15],["호현",224,679,13],["의양",359,717,13],["박망",538,814,8],["관군",429,836,8],["평씨",618,846,8],["완현",514,889,10],["신야",499,952,8],["열현",500,31,8],["둔류",425,98,8],["호관",451,127,10],["노현",474,157,8],["고도",380,220,8],["한단",602,125,8],["위현",675,197,8],["업현",614,203,10],["무안",563,210,8],["탕음",630,262,8],["파현",356,275,13],["야왕",375,340,15],["온현",414,355,13],["지현",305,400,13],["공현",591,283,13],["수무",529,307,13],["급현",580,325,15],["무덕",654,403,13],["복양",827,343,8],["봉구",773,395,8],["진류",841,408,10],["권현",689,438,13],["옹구",832,464,8],["고성",924,464,8],["신정",764,512,13],["형양",722,518,15],["호정",648,559,13],["장평",874,591,8],["영음",766,592,8],["허창",794,625,10],["경현",638,661,13],["양성",519,665,13],["서화",800,671,8],["영양",702,679,8],["양적",562,687,15],["겹현",525,734,13]];
+  const modes=[['field','전장 전도'],['outer','경기 외곽'],['palace','낙양 황성']];
+  const terms=['지도','진군로','전장','공성 순서','비각','도개교','궐문','경기 관문','열쇠 성','거리','길 개척',
+    '격문',...passes.flat().map(p=>p[0]),...paths.flatMap(r=>[r.name,r.area,r.gate,r.city,r.town,r.flank,...r.walk.map(w=>w[1])]),
+    ...[...gates,...halls,...palaces,...inside,...strongholds,...towns].map(p=>p[0])].filter(Boolean);
+  const chapter={id:'map',title:'시즌 지도',headline:'한실의 융성 지도',lead:'시작 지역을 고르면 진군로와 공성 순서가 함께 표시됩니다.',aliases:terms,refs:[16,13,6,7],blocks:[]};
+  const icon='<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/>';
+  const defs=`<defs>
+    <pattern id="hm-grid" width="50" height="50" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 50V0H50" fill="none" stroke="#604a24" stroke-opacity=".11" stroke-width="1.6"/></pattern>
+    <pattern id="hm-hatch" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0V13" stroke="#8a5b1e" stroke-opacity=".09" stroke-width="4"/></pattern>
+    <path id="hm-fort" fill="currentColor" stroke="#fffaf0" stroke-width="2.5" stroke-linejoin="round" d="M-22-12q12-1 22-11 10 10 22 11l-5 5h-34zM-16-5h32v11h7v14H5v-8a5 5 0 0 0-10 0v8h-18V6h7z"/>
+    <g id="hm-royal" stroke-linejoin="round"><path fill="currentColor" stroke="#fffbed" stroke-width="3" d="M0-31 31 0 0 31-31 0Z"/><path fill="#ffecab" d="M0-20 5-6 19-6 8 3 12 17 0 8-12 17-8 3-19-6-5-6Z"/></g>
+    <g id="hm-pass"><path d="M-20 16v-21h40v21h-13v-9a7 7 0 0 0-14 0v9zM-22-8v-9h8v4h10v-4h8v4h10v-4h8v9z" fill="currentColor" stroke="#fffbed" stroke-linejoin="round" stroke-width="2"/></g>
+    <g id="hm-tower"><circle r="13" fill="#056e63" stroke="#fff" stroke-width="3"/><path d="M-7 2 0-6 7 2M-4 5h8" stroke="#fff" fill="none" stroke-width="2.6"/></g>
+    <g id="hm-bridge" fill="#fff5ce" stroke="#1e5c9b" stroke-width="3"><path d="M-10-13h20v26h-20z"/><path d="M-10-5h20M-10 5h20"/></g>
+    <g id="hm-hills" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="3" opacity=".19">
+      <path d="M-47 12-21-13-10-2 5-25 33 9M-29 10-9-3M-19 11 6-23 3-7 17 9M13 4 31-10 50 10M-50 17h86"/>
+    </g>
+  </defs>`;
+  const at=(name,x,y,c=ink,k=1)=>`<use href="#hm-${name}" transform="translate(${x} ${y}) scale(${k})" color="${c}"/>`;
+  function label(text,x,y,c=ink,size=33,cls=''){
+    return `<text x="${x}" y="${y}" class="hm-label ${cls}" fill="${c}" font-size="${size}" stroke-width="${size*.24}">${text}</text>`;
+  }
+  const polygon='M500 15 985 500 500 985 15 500Z';
+  function land(shape){
+    return `<path d="${shape}" fill="#f4e7c8" stroke="#ae915b" stroke-width="5"/><path d="${shape}" fill="url(#hm-grid)"/>`;
+  }
+  function line(pts,color,w=7,dash=''){
+    return `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="${w}" stroke-dasharray="${dash}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  function route(pts,c){
+    const [tail,end]=pts;
+    const arrow=[(tail[0]+end[0])/2,(tail[1]+end[1])/2];
+    const angle=Math.atan2(end[1]-tail[1],end[0]-tail[0])*180/Math.PI;
+    const tip=`<path d="M14 0 -10-14 -10 14Z" transform="translate(${arrow}) rotate(${angle})" fill="${c}"/>`;
+    return `<g class="hm-line">${line(pts,'#fff9e8',13)}${line(pts,c,7)}${tip}</g>`;
+  }
+  const pathGroup=(r,pick,svg)=>`<g data-hm-path="${r.id}" class="hm-lane${pick&&r!==pick?' hm-dim':''}">${svg}</g>`;
+  const dot=(x,y,c=ink,r=9)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#fff9e8" stroke-width="3"/>`;
+  const titlePoint=(s,x,y,c,kind,dy=41,z=32)=>at(kind,x,y,c)+label(s,x,y+dy,c,z);
+  function field(pick){
+    const fills=[['#a3d1bd','#d0e4cc'],['#b7d9c7','#e0ebd9'],['#9fcfc3','#c9e3d6'],['#efb699','#f5d7b8'],['#ecb085','#f9d89f'],['#efb797','#f8ddba']];
+    const landColor=districts.map((d,i)=>d.map((shape,k)=>`<path d="${shape}" stroke="#fff9ec" stroke-width="4" fill="${fills[i][k]}" opacity="${pick&&paths[i]!==pick?.48:1}"/>`).join('')).join('');
+    const geography=land(polygon)+landColor+`<path d="${polygon}" fill="url(#hm-grid)" stroke="#8f8b70" stroke-width="3"/>`+
+      [[325,238],[521,115],[678,305],[811,394],[80,498],[276,356],[175,621],[571,824],[705,573],[450,760]].map(([x,y])=>at('hills',x,y)).join('');
+    const regionNames=[[378,295],[590,281],[712,473],[225,539],[327,671],[556,688]];
+    const gateNames=[[474,375],[557,343],[623,488],[318,432],[407,625],[562,618]];
+    const marks=paths.map((r,i)=>{
+      const [[x,y],,[u,v],[a,b]]=r.field;
+      const bend=[[419,247],[643,311],[787,478],[214,505],[345,754],[661,680]][i];
+      const [lx,ly]=regionNames[i],co=r.color;
+      return pathGroup(r,pick,route([[x,y],bend,r.field[1],[u,v],[a,b]],co)+dot(u,v,co,10)+at('fort',a,b,gold,.74)+
+        `<g class="hm-wide">`+at('fort',x,y,co,1.28)+label(r.name,x,y+(i>=4?52:-56),co,43,'hm-region')+
+        label(r.area,lx,ly,co,33)+'</g>'+
+        `<g class="hm-fine">${label(r.gate,...gateNames[i],co,18)}</g>`);
+    }).join('');
+    const badgeOffsets={'형성':[34,-15],'맹문애':[0,17],'남구':[-29,13],'업성':[26,-12],'산조':[7,-36],'개봉':[-39,-7],'경향':[0,17],'익성':[0,17],'석현':[-39,-7],'노양':[25,-21],'장사':[42,29],'곤양':[0,17]};
+    const border=passes.map((pair,i)=>pathGroup(paths[i],pick,pair.map(([name,u,v,x,y])=>
+      at('pass',u,v,paths[i].color,.46)+label(name,u,v+(name==='맹문애'||name==='산조'?18:-17),paths[i].color,16)+
+      `<path d="M${x} ${y-9}l9 9-9 9-9-9Z" fill="#394c8d" stroke="#fff" stroke-width="2"/>`+
+      (pick===paths[i]?label(name+' 격문',x+badgeOffsets[name][0],y+badgeOffsets[name][1],'#354180',15):'')).join(''))).join('');
+    const extra=towns.map(([s,x,y,lv])=>dot(x,y,lv===10?ink:'#745d3f',4.6)+label(lv+' '+s,x,y+(s==='형양'||s==='온현'?15:-14),ink,16)).join('');
+    return geography+marks+`<g class="hm-fine">${extra}${border}</g>
+      <g data-hm-go="outer"><path d="M500 420 569 500 500 580 431 500Z" fill="url(#hm-hatch)" stroke="#a4884e" stroke-width="3"/>
+      ${at('royal',500,474,gold,1.17)}${label('낙양',500,532,'#654719',41,'hm-region')}</g>`;
+  }
+  function perimeter(pick){
+    const rimShape='M124 334 Q155 195 374 165 L508 74 Q569 9 694 110 L908 319 Q992 388 900 523 L789 692 694 813 554 871 Q442 985 336 902 L125 721 Q12 616 77 475Z';
+    const ring='M231 555 541 240 746 447 439 762Z';
+    const gateLabels=[[371,123],[823,188],[862,645],[141,343],[199,830],[635,901]];
+    const cityLabels=[[431,298],[738,316],[816,520],[198,484],[290,694],[538,728]];
+    const approach=paths.map((r,i)=>{
+      const [gate,city,goal]=r.rim,c=r.color;
+      const lines=route([gate,city],c)+`<g class="hm-line">${line([city,goal],c,5,r.flank?'10 12':'6 12')}</g>`;
+      return pathGroup(r,pick,lines+at('pass',...gate,c,1.14)+label(r.gate,...gateLabels[i],c,34)+
+        at('fort',...city,c,1.25)+label(r.city,...cityLabels[i],c,38,'hm-region'));
+    }).join('');
+    const link=[[[742,266],[667,117]],[[742,266],[895,485]],[[262,740],[349,867]],[[262,740],[80,509]]].map((p,i)=>line(p,i<2?north:south,4,'5 12')).join('');
+    const sub=[[667,117],[895,485],[349,867],[80,509]].map(([x,y],i)=>dot(x,y,i<2?north:south,10)+label('14',x,y-31,i<2?north:south,26)).join('');
+    const shared=[[310,330,'평음',-43],[682,690,'연수성',50],[566,216,'',-44],[437,780,'',49]];
+    const sharedMarks=shared.map(([x,y,t,dy],i)=>i<2?titlePoint(t,x,y,'#885328','royal',dy,34):dot(x,y,gold,9)+label('16',x,y+dy,gold,26)).join('');
+    const palace=`<g data-hm-go="palace"><path d="${ring}" fill="#fff7e1" stroke="#9e7737" stroke-width="11" stroke-dasharray="24 5"/><path d="${ring}" fill="url(#hm-hatch)"/>
+      ${at('royal',494,453,gold,1.5)}${label('낙양',494,526,'#694412',48,'hm-region')}${label('황성 보기',494,582,gold,25)}</g>`;
+    return land(rimShape)+`<path d="M146 391 Q155 195 374 165 L508 74 Q569 9 694 110 L908 319 817 485 699 313 603 242 441 293 259 341Z" fill="#15695f" opacity=".08"/>
+      <path d="M108 594 223 494 322 620 624 808 554 871 Q442 985 336 902 L125 721Z" fill="#ae562d" opacity=".07"/>`+
+      `<g class="hm-line">${link}</g>`+sub+approach+sharedMarks+palace;
+  }
+  function palace(layer){
+    const city='M111 341 220 234 303 260 471 94 512 136 605 45 663 86 779 45 943 216 906 246 967 310 909 371 968 423 907 479 943 524 811 657 792 642 727 789 683 748 587 887 537 839 438 950 378 895 321 936 60 675 112 627 49 567 106 512 79 463 147 394Z';
+    const footprint='M122 462 546 37 860 111 953 427 432 951 140 856 39 569Z';
+    const borders=`<path d="${footprint}" fill="#f4ead0" stroke="#b0925b" stroke-width="5" stroke-dasharray="17 6"/>
+      <path d="${city}" fill="url(#hm-grid)" stroke="#b79d6b" stroke-width="2" opacity=".65"/>
+      <path d="M128 620 617 131 865 379 376 868Z" fill="#b38131" fill-opacity=".06" stroke="#b79d6b" stroke-width="3"/>
+      <path d="M278 588 588 278 718 408 408 718Z" fill="url(#hm-hatch)" stroke="#ad7e2c" stroke-width="4"/>`;
+    const gateOffsets=[[0,46],[31,-43],[-12,-50],[70,34],[36,51],[28,53],[82,8],[-12,55],[16,-45],[-85,-24],[-19,-45],[-29,-44]];
+    const gatesUI=gates.map(([title,x,y,day],i)=>{
+      const [dx,dy]=gateOffsets[i],co=day==='10'?south:north;
+      return `<g class="${layer==='all'||layer===day?'':'hm-dim'}" data-hm-site="${title}">
+        ${at('pass',x,y,co,1.3)}${label(title,x+dx,y+dy,co,33)}</g>`;
+    }).join('');
+    const cores=halls.map(([s,x,y],i)=>`<g data-hm-site="${s}">${at('royal',x,y,'#965811',.77)}${label(s,x+[13,0,0][i],y+[-45,76,48][i],'#84480c',33)}</g>`).join('');
+    const points=palaces.map(([s,x,y])=>`<g data-hm-site="${s}">${at('fort',x,y,ink,.74)}${label(s,x+(s==='탁룡원'?60:0),y+(s==='탁룡원'?1:['위위부','보광리','영안궁','사공부','직리'].includes(s)?-31:32),ink,21,'hm-medium')}</g>`).join('');
+    const wards=[...inside,...strongholds].map(([s,x,y],i)=>dot(x,y,ink,6)+label((i<inside.length?'14 ':'16 ')+s,x-(['소원서','집금오','직리동','조회전'].includes(s)?27:0),y+(s==='소원동'?18:-15),ink,16)).join('');
+    const facilities=(places,key)=>places.map(([x,y])=>at(key,x,y,ink,layer===key?1.21:.73)).join('');
+    return borders+`<g class="hm-fine">${wards}</g>${points}
+      <g class="${layer==='tower'||layer==='bridge'?'hm-selected':'hm-equipment'}">
+      ${layer==='bridge'?'':facilities(towers,'tower')}${layer==='tower'?'':facilities(bridges,'bridge')}</g>${gatesUI}${cores}`;
+  }
+  const jump=(id,t)=>`<button type="button" data-guide="${id}">${t}${ic('right',14)}</button>`;
+  const detail=(title,body)=>`<details class="hm-more"><summary>${title}${ic('down',16)}</summary>${body}</details>`;
+  function legends(view){
+    const symbol=(name,co,caption)=>`<span><svg aria-hidden="true" viewBox="-32 -32 64 64">${at(name,0,0,co,name==='bridge'||name==='tower'?2:1.2)}</svg>${caption}</span>`;
+    if(view==='palace')return symbol('pass',north,'8일 차')+symbol('pass',south,'10일 차')+symbol('royal',gold,'20레벨')+symbol('fort',ink,'18레벨')+symbol('tower',north,'비각')+symbol('bridge',ink,'도개교');
+    if(view==='outer')return symbol('pass',ink,'진입 관문')+symbol('fort',ink,'18레벨 성')+symbol('royal',gold,'16레벨 교전지')+'<span>⋯ 지원 방향</span>';
+    return `<span><i></i>북방 제후</span><span><i></i>서남 제후</span>${symbol('fort',gold,'경기 외곽')}<span>→ 진군 방향</span><span class="hm-key-detail">◆ 격문</span>`;
+  }
+  function itinerary(r){
+    return [r.name,r.area,r.town+'(13)',r.gate,r.city+'(18)'];
+  }
+  function describe(view,selected,layer){
+    const active=selected?[selected]:paths;
+    const shortcuts=links=>`<nav class="rg-links" aria-label="관련 시즌 가이드">${links.map(a=>jump(...a)).join('')}</nav>`;
+    if(view==='palace'){
+      const info={
+        all:['낙양의 열두 성문','대만판은 8일 차 정오에 성문 10곳, 10일 차 정오에 광양문과 중동문을 엽니다. 한국판 개방 시각은 게임에서 확인하세요.'],
+        8:['8일 차 정오 · 대만 현지 시각',openings[0][1]],
+        10:['10일 차 정오 · 대만 현지 시각','광양문은 평음, 중동문은 연수성 쪽에서 접근합니다. 이 두 성문은 16레벨 교전지와 이어집니다.'],
+        tower:['비각과 복도','동맹이 점령한 비각에서 복도로 올라갑니다. 봉인된 비각에서는 드나들 수 없으니 진입 전 출구도 확인하세요.'],
+        bridge:['도개교와 수로','해당 군부를 점령한 뒤 길을 연결해 도개교를 건설합니다. 완공된 다리는 우호 동맹도 사용할 수 있습니다.']
+      }[layer];
+      return `<div class="hm-note"><strong>${info[0]}</strong><p>${info[1]}</p></div>
+        <p>덕양전·사직·운대전은 20레벨 핵심 거점입니다. 이주와 보급이 가능한 주변 궁전을 먼저 확보하세요.</p>
+        ${shortcuts([['palace','성문과 증원 경로'],['fire','궁전 연소 저지'],['plans','경기 구역 계책']])}
+        ${detail('성문별 개방 일자와 궁전 목록',`<dl>${openings.map(([d,list])=>`<dt>${d} · 대만</dt><dd>${list}</dd>`).join('')}<dt>18레벨 궁전</dt><dd>${palaces.map(p=>p[0]).join(' · ')}</dd></dl>`)}`;
+    }
+    const focus=selected?(selected.flank?`측면 · ${selected.flank} 방면`:'중앙 · 양쪽 측면 지원'):'';
+    const tip=selected?(selected.flank?`${selected.city}에서 아군 쪽 내성 관문을 먼저 확보하세요. ${selected.flank} 쪽 교전지는 중앙 부대와 함께 공략합니다.`:
+      `열쇠 성인 ${selected.city}을 점령한 뒤 양쪽 14레벨 부속성이 편입됐는지 확인하고, 두 측면으로 증원을 보냅니다.`):'';
+    const rows=active.map(r=>`<button type="button" data-hm-pick="${r.id}" style="--lane:${r.color}" aria-pressed="${r===selected}"><b>${r.name}</b><span>${itinerary(r).slice(1).join(' → ')}</span>${ic('right',16)}</button>`).join('');
+    const first=active.map(r=>`<dt>${r.name} · ${r.area}</dt><dd>${passes[paths.indexOf(r)].map(([name])=>name).join(' · ')}</dd>`).join('');
+    const stroll=active.map(r=>`<div class="hm-walk"><h3>${r.name} 방면</h3>${r.walk.map(([a,b,n])=>{
+      const m=Math.round(n*3.1);
+      return `<div><span>${a} → ${b}</span><b>${n}칸</b><span>${Math.floor(m/60)}시간 ${m%60}분</span></div>`;
+    }).join('')}</div>`).join('');
+    return `<div class="hm-note"><strong>${selected?selected.side+' · '+focus:view==='field'?'여섯 지역에서 경기로':'경기 관문 6곳 · 한국판 6일 차 13시'}</strong>
+      <p>${selected?tip:view==='field'?'위군과 남양은 중앙에서 양쪽 전선을 지원합니다. 상당과 평지는 평음에서, 진류와 영천은 연수성에서 맞섭니다.':'경기 진입 험로에 선전포고하면 성지와 궁전의 연소가 시작됩니다. 먼저 동맹별 점령 목표와 보급선을 정하세요.'}</p></div>
+      ${shortcuts(view==='field'?[['siege','초반 공성 순서'],['timeline/day-6','6일 차 일정'],['outer','경기 외곽 공략']]:[['outer','중앙과 측면 공략'],['fire','연소 저지'],['palace','내성 공략']])}
+      <h2>${selected?selected.name+' 진군 순서':'시작 지역별 진군 순서'}</h2>
+      <p class="hm-sub">자원 지역에서 13레벨 성을 확보하고, 경기 관문을 거쳐 18레벨 성으로 진입합니다.</p>
+      <div class="hm-itineraries">${rows}</div>
+      <p class="hm-sub">하내 동쪽의 13레벨 공현과 경기의 18레벨 공현은 서로 다른 성입니다. 중국판 지도에 적힌 평양은 한국판 시작 지역인 평지로 표시했습니다.</p>
+      ${view==='field'?detail('시작 지역 관문과 격문 거점',`<p>시작 지역마다 관문이 두 곳씩 있습니다. 전도를 235% 이상 확대하면 시작 관문과 짝을 이루는 격문 거점(◆)이 보입니다. 시작 지역을 선택하면 해당 격문 이름이 표시됩니다.</p><dl>${first}</dl>`):''}
+      ${detail('길 개척 거리와 예상 시간',`<p>중국판 공략의 구간별 거리에 한 칸당 3.1분을 곱해 분 단위로 반올림했습니다. 실제 소요 시간은 개척 인원과 교전에 따라 달라집니다.</p>${stroll}`)}`;
+  }
+  const btn=(cmd,caption,content)=>`<button type="button" data-hm-cmd="${cmd}" aria-label="${caption}" title="${caption}">${content}</button>`;
+  const switcher=(attr,id,title)=>`<button type="button" data-hm-${attr}="${id}" aria-pressed="false">${title}</button>`;
+  const expand='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>';
+  function body(){
+    return `<section class="hm-host" aria-label="한실의 융성 전장 안내도">
+      <div class="hm-device">
+        <nav class="hm-modes" aria-label="지도 종류">${modes.map(([id,t])=>switcher('view',id,t)).join('')}</nav>
+        <div class="hm-picks" role="group" aria-label="시작 지역"></div>
+        <div class="hm-screen">
+          <svg class="hm-map" viewBox="0 0 1000 1000" tabindex="0" role="img" aria-describedby="hm-instructions"></svg>
+        </div>
+        <div class="hm-controls">
+          <label>${ic('search',17)}<select aria-label="지도에서 지명 찾기"></select>${ic('down',15)}</label>
+          <div class="hm-zoom">${btn('out','지도 축소','−')}${btn('reset','처음 크기로 돌아가기','100%')}${btn('in','지도 확대','＋')}</div>
+          <div class="hm-toolbar">${btn('expand','지도 크게 보기',expand+'<span>크게 보기</span>')}</div>
+        </div>
+        <div class="hm-tools"><div class="hm-legend"></div><label class="hm-lines"><input type="checkbox" checked>진군로 표시</label><span class="hm-status" aria-live="polite"></span></div>
+      </div>
+      <dialog class="hm-dialog" aria-label="한실의 융성 지도 크게 보기"></dialog>
+      <p id="hm-instructions" class="hm-sub">두 손가락이나 ＋로 확대하고 드래그해 이동하세요. 키보드로는 ＋, −, 방향키와 0을 사용하세요.</p>
+      <div class="hm-info"></div>
+      <div class="hm-credit"><strong>지도 자료와 표기 기준</strong>
+      <p>한국판 프리뷰의 지역명과 중국판 W10의 거점 위치를 바탕으로 천하결전 전략실에서 그린 약도입니다. 선은 진군 방향을 나타냅니다. 실제 길과 시설 위치는 게임에서 확인하세요.</p>
+      <p>중국판 지도 제작 <span lang="zh-Hans">爱玩游戏的唔兮</span> · 경로 해설 <span lang="zh-Hans">上官梦</span> · 공성 도표 <span lang="zh-Hans">三谋慎阳</span></p>
+      <div class="rg-links">
+      <a href="https://www.bilibili.com/opus/1169539592118861825" target="_blank" rel="noopener noreferrer">전장 전도 원문${ic('link',14)}</a>
+      <a href="https://www.bilibili.com/opus/1176671956530888743" target="_blank" rel="noopener noreferrer">황성·공성 자료 원문${ic('link',14)}</a></div></div>
+    </section>`;
+  }
+  const layers=[['all','전체'],['8','8일 차'],['10','10일 차'],['tower','비각'],['bridge','도개교']];
+  function mount(){
+    const root=document.querySelector('.hm-host');
+    if(!root||root.dataset.ready)return;
+    root.dataset.ready='1';
+    const get=q=>root.querySelector(q);
+    const device=get('.hm-device'),dialog=get('dialog'),svg=get('.hm-map'),select=get('select'),picks=get('.hm-picks');
+    const cmd=k=>get(`[data-hm-cmd="${k}"]`);
+    const [,,,mode,choice]=location.hash.split('/');
+    const lines=get('.hm-lines input');
+    lines.addEventListener('change',()=>svg.classList.toggle('hm-quiet',!lines.checked));
+    let view=modes.some(([v])=>v===mode)?mode:'field';
+    let pick=view==='palace'?null:paths.find(p=>p.id===choice)||null;
+    let layer=view==='palace'&&layers.some(([k])=>k===choice)?choice:'all';
+    let x=500,y=500,zoom=1,sites=[],focus=null;
+    const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+    function frame(){
+      const size=1000/zoom,edge=size/2;
+      x=clamp(x,edge,1000-edge);y=clamp(y,edge,1000-edge);
+      svg.setAttribute('viewBox',[x-edge,y-edge,size,size].join(' '));
+      svg.classList.toggle('hm-near',zoom>=1.48);
+      svg.classList.toggle('hm-detail',zoom>=2.35);
+      svg.classList.toggle('hm-drag',zoom>1);
+      cmd('reset').textContent=Math.round(zoom*100)+'%';
+      cmd('in').disabled=zoom>=6;cmd('out').disabled=zoom<=1;
+    }
+    function goTo(x0=500,y0=500,z=1){
+      x=x0;y=y0;zoom=z;frame();
+    }
+    function setStatus(){
+      const message=focus?focus[0]:(view==='palace'?(layer==='tower'?'비각 기호 '+towers.length+'곳':layer==='bridge'?'도개교 기호 '+bridges.length+'곳':'대만판 개방 일정'):
+        pick?pick.name+' → '+pick.gate+' → '+pick.city:view==='field'?'시작 지역 6곳':'한국판 6일 차 13시 개방');
+      get('.hm-status').textContent=message;
+    }
+    function locate(site){
+      focus=site||null;
+      const pin=get('.hm-pin');
+      if(site){
+        const [,a,b]=site;
+        pin.innerHTML=`<circle cx="${a}" cy="${b}" r="25" fill="none" stroke="#fffdf8" stroke-width="8"/><circle cx="${a}" cy="${b}" r="25" fill="none" stroke="#bc4820" stroke-width="4"/>`;
+        goTo(a,b,view==='field'&&paths.some(p=>p.name===site[0])?1.85:3);
+      }else{pin.innerHTML='';goTo();}
+      select.value=site?String(sites.indexOf(site)):'';
+      setStatus();
+    }
+    function points(){
+      if(view==='field')return [...paths.flatMap(r=>[[r.name,...r.field[0]],[r.gate,...r.field[2]]]),['낙양',500,500],...passes.flat().flatMap(([s,u,v,a,b])=>[[s+' · 시작 관문',u,v],[s+' · 격문',a,b]]),...towns.map(([s,a,b,n])=>[s+' · '+n+'레벨',a,b])];
+      if(view==='outer')return [...paths.flatMap(r=>[[r.gate,...r.rim[0]],[r.city+' · 18레벨',...r.rim[1]]]),['평음 · 16레벨',310,330],['연수성 · 16레벨',682,690],['낙양',494,455]];
+      return [...gates,...halls,...palaces,...inside,...strongholds];
+    }
+    function render(change=false){
+      focus=null;
+      const isCity=view==='palace';
+      const active=isCity?layer:pick?.id||'all';
+      root.dataset.view=view;
+      svg.classList.toggle('hm-quiet',!lines.checked);
+      if(change){
+        const url='#5/season/map/'+view+(active==='all'?'':'/'+active);
+        if(location.hash!==url)history.replaceState(history.state,'',url);
+      }
+      if(picks.dataset.kind!==(isCity?'palace':'route')){
+        picks.dataset.kind=isCity?'palace':'route';
+        picks.setAttribute('aria-label',isCity?'황성 시설과 성문 개방 일차':'시작 지역');
+        picks.innerHTML=isCity?layers.map(([id,t])=>switcher('pick',id,t)).join(''):
+          switcher('pick','all','전체')+paths.map(r=>switcher('pick',r.id,`<i style="--lane:${r.color}"></i>${r.name}`)).join('');
+      }
+      for(const b of root.querySelectorAll('.hm-modes button'))b.setAttribute('aria-pressed',b.dataset.hmView===view);
+      for(const b of picks.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.hmPick===active);
+      const current=modes.find(([k])=>k===view)[1];
+      svg.setAttribute('aria-label',current+' · '+(isCity?layers.find(([id])=>id===layer)[1]:pick?.name||'모든 진군로'));
+      svg.innerHTML=defs+(isCity?palace(layer):view==='outer'?perimeter(pick):field(pick))+'<g class="hm-pin" pointer-events="none"></g>';
+      sites=points().sort((a,b)=>a[0].localeCompare(b[0],'ko'));
+      select.innerHTML='<option value="">지명 찾기</option>'+sites.map(([s],i)=>`<option value="${i}">${s}</option>`).join('');
+      get('.hm-legend').innerHTML=legends(view);
+      get('.hm-info').innerHTML=describe(view,pick,layer);
+      setStatus();
+      goTo();
+    }
+    function choose(key){
+      if(view==='palace')layer=key;
+      else {pick=paths.find(p=>p.id===key)||null;lines.checked=true;}
+      render(true);
+    }
+    function switchTo(key){
+      view=key;
+      render(true);
+    }
+    function scale(factor,dx=0,dy=0){
+      const next=clamp(zoom*factor,1,6),diff=1000/zoom-1000/next;
+      x+=dx*diff;y+=dy*diff;zoom=next;frame();
+    }
+    function toggle(){
+      if(dialog.open){dialog.close();return;}
+      const btn=cmd('expand');
+      dialog.append(device);
+      btn.setAttribute('aria-label','지도 닫기');btn.title='지도 닫기';btn.innerHTML='✕ <span>닫기</span>';
+      dialog.showModal();btn.focus({preventScroll:true});
+    }
+    dialog.addEventListener('close',()=>{
+      root.prepend(device);
+      const btn=cmd('expand');
+      btn.setAttribute('aria-label','지도 크게 보기');btn.title='지도 크게 보기';btn.innerHTML=expand+'<span>크게 보기</span>';
+      btn.focus({preventScroll:true});
+    });
+    select.addEventListener('change',()=>locate(sites[select.value]));
+    root.addEventListener('click',e=>{
+      const button=e.target.closest('button');
+      if(!button)return;
+      const {hmView,hmPick,hmCmd}=button.dataset;
+      if(hmView)switchTo(hmView);
+      if(hmPick){
+        const row=button.closest('.hm-itineraries');
+        choose(row&&button.getAttribute('aria-pressed')==='true'?'all':hmPick);
+        if(row){device.scrollIntoView({block:'center'});svg.focus({preventScroll:true});}
+      }
+      if(hmCmd==='expand')toggle();
+      if(hmCmd==='reset')locate();
+      if(hmCmd==='in'||hmCmd==='out')scale(hmCmd==='in'?1.55:1/1.55);
+    });
+    svg.addEventListener('keydown',e=>{
+      if(e.ctrlKey||e.metaKey||e.altKey)return;
+      const move=110/zoom;
+      switch(e.key){
+        case '+':case '=':scale(1.55);break;
+        case '-':scale(1/1.55);break;
+        case '0':locate();break;
+        case 'ArrowLeft':x-=move;break;
+        case 'ArrowRight':x+=move;break;
+        case 'ArrowUp':y-=move;break;
+        case 'ArrowDown':y+=move;break;
+        default:return;
+      }
+      e.preventDefault();frame();
+    });
+    const position=e=>{
+      const box=svg.getBoundingClientRect(),side=Math.min(box.width,box.height);
+      return [(e.clientX-box.left-box.width/2)/side,(e.clientY-box.top-box.height/2)/side];
+    };
+    svg.addEventListener('wheel',e=>{
+      if(!dialog.open&&!e.ctrlKey)return;
+      e.preventDefault();
+      scale(Math.exp(-clamp(e.deltaY,-180,180)*.003),...position(e));
+    },{passive:false});
+    const pointers=new Map();
+    let moved=false,pressed=null;
+    function gesture(){
+      const [a,b]=pointers.values();
+      return b?[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]:[...a,0];
+    }
+    svg.addEventListener('pointerdown',e=>{
+      if(e.button!==0)return;
+      if(!pointers.size){
+        moved=false;
+        pressed={from:position(e),node:e.target.closest('[data-hm-path],[data-hm-go],[data-hm-site]')};
+      }else moved=true;
+      svg.setPointerCapture(e.pointerId);pointers.set(e.pointerId,position(e));
+    });
+    svg.addEventListener('pointermove',e=>{
+      if(!pointers.has(e.pointerId))return;
+      const [px,py,len]=gesture();
+      pointers.set(e.pointerId,position(e));
+      const [nx,ny,span]=gesture();
+      if(!moved&&Math.hypot(nx-pressed.from[0],ny-pressed.from[1])<.014)return;
+      moved=true;
+      x-=(nx-px)*1000/zoom;y-=(ny-py)*1000/zoom;
+      if(span&&len)scale(span/len,nx,ny);else frame();
+    });
+    const cancel=e=>{pointers.delete(e.pointerId);moved=true;};
+    svg.addEventListener('pointercancel',cancel);
+    svg.addEventListener('lostpointercapture',cancel);
+    svg.addEventListener('pointerup',e=>{
+      if(!pointers.delete(e.pointerId)||pointers.size||moved||!pressed?.node)return;
+      const {hmPath,hmGo,hmSite}=pressed.node.dataset;
+      if(hmPath)choose(hmPath);
+      if(hmGo)switchTo(hmGo);
+      if(hmSite)locate(sites.find(s=>s[0]===hmSite));
+    });
+    render();
+  }
+  return {chapter,body,mount,icon};
+})();
+
 const seasonReader=(()=>{
-  const chapters=window.SEASON_GUIDE;
+  const chapters=[...window.SEASON_GUIDE];
+  chapters.splice(chapters.findIndex(c=>c.id==='siege'),0,hanMap.chapter);
   const seasonName=window.SAMGUK.seasons.find(s=>s.id===5).name;
   const index=new Map(chapters.map(c=>[c.id,c]));
   const groups=[
-    ['시즌 안내','flag',['overview','timeline']],
+    ['시즌 안내','flag',['overview','timeline','map']],
     ['동맹과 황성','shield',['siege','outer','palace','fire','plans']],
     ['성장과 보상','scroll',['growth','rewards','generals','skills']],
     ['부대 편성','swords',['matchups','teams','coexist']],
@@ -96,14 +523,18 @@ const seasonReader=(()=>{
     const b=current().blocks.find(item=>item.type==='figure'&&String(item.n)===n);
     if(b)modal(h(b.title),`<img class="picture" src="./assets/${b.src}" alt="${h(b.title)}"><p>${h(b.text)}</p>`,'rg-zoom',seasonName+' · '+current().title)
   }
+  const mapLink=(view,title,extra)=>`<button class="hm-entry-link" data-guide="map/${view}">${ic('map',20)}${title}<small>${extra}</small>${ic('right',17)}</button>`;
   const before={
+    map:hanMap.body,
+    siege:()=>mapLink('field','시작 지역별 진군로','13레벨 성과 경기 관문 찾기'),
+    outer:()=>mapLink('outer','경기 외곽 지도','열쇠 성과 측면 교전지'),
     taiwan:()=>shortcuts(['timeline','fire','skills','rewards']),
-    overview:()=>`${seasonEdition.line(5)}<div class="rg-start">${[['timeline','calendar','1~16일 차 일정'],['palace','shield','황성 공략'],['teams','swords','덱 22개 평가']].map(([id,icon,title])=>`<button data-guide="${id}">${ic(icon,21)}${title}${ic('right',15)}</button>`).join('')}</div>${window.SheetGuide.links(5)}<h2>두 진영의 진군 경로</h2>`,
-    timeline:()=>`<nav class="rg-calendar" aria-label="일차 바로가기">${Array.from({length:16},(_,i)=>`<button data-guide="timeline/day-${i+1}" aria-label="${i+1}일 차로 이동" class="${[6,8,10].includes(i+1)?'gate':''}">${i+1}</button>`).join('')}</nav><div class="rg-caption"><strong>한국판 · 6일 차 13시</strong> 경기 관문 개방 <small>8·10일 차 내성 관문은 대만 현지 시각</small></div>`,
-    palace:()=>shortcuts(['fire','outer','plans']),
+    overview:()=>`${seasonEdition.line(5)}<div class="rg-start hm-entry">${[['timeline','calendar','진행 일정'],['map','map','시즌 지도'],['palace','shield','황성 공략'],['teams','swords','주요 덱 평가']].map(([id,icon,title])=>`<button data-guide="${id}">${ic(icon,21)}${title}${ic('right',15)}</button>`).join('')}</div>${window.SheetGuide.links(5)}<h2>두 진영의 진군 경로</h2>`,
+    timeline:()=>mapLink('outer','경기 관문과 진입 위치','한국판 6일 차 13시')+`<nav class="rg-calendar" aria-label="일차 바로가기">${Array.from({length:16},(_,i)=>`<button data-guide="timeline/day-${i+1}" aria-label="${i+1}일 차로 이동" class="${[6,8,10].includes(i+1)?'gate':''}">${i+1}</button>`).join('')}</nav><div class="rg-caption"><strong>한국판 · 6일 차 13시</strong> 경기 관문 개방 <small>8·10일 차 내성 관문은 대만 현지 시각</small></div>`,
+    palace:()=>mapLink('palace','낙양 황성 지도','성문과 비각·도개교 위치')+shortcuts(['fire','outer','plans']),
     growth:()=>shortcuts(['skills','plans','timeline']),
     plans:()=>shortcuts(['growth','fire','rewards']),
-    fire:()=>shortcuts(['plans','rewards','outer']),
+    fire:()=>mapLink('palace','낙양 궁전 위치','덕양전·사직·운대전')+shortcuts(['plans','rewards','outer']),
     generals:()=>shortcuts(['skills','teams'])+'<h2>신규 무장 6명</h2>',
     skills:()=>shortcuts(['generals','growth','coexist']),
     coexist:()=>`<div class="rg-links"><button data-page="decks/daily">일차별 공존덱 ${sheets.value('daily').decks.length}개 보기${ic('right',16)}</button></div>`,

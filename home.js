@@ -2,6 +2,7 @@
 const {seasons,portraits}=window.SAMGUK;
 const $ = s=>document.querySelector(s);
 const paths={
+ map:hanMap.icon,
  world:'<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18M5 6.5a16 16 0 0 0 14 0M5 17.5a16 16 0 0 1 14 0"/>',
  stats:'<path d="M3 20h18M5 16v-5h3v5m3 0V4h3v12m3 0V8h3v8"/>',
  duel:'<path d="M4 20V4h16v16zM8 16l8-8m-5 0h5v5M8 8v2m0 4v2h2"/>',
@@ -696,7 +697,8 @@ document.addEventListener('change',e=>{
 const part=()=>location.hash.split('/')[2]||'';
 const isDaily=()=>curr===5&&page==='decks'&&part()==='daily';
 const activeKey=()=>isDaily()?'daily':'s'+curr;
-const sourceKeys=()=>worldBook.scope()?[]:curr===7&&page!=='stats'?[]:sheets.sources(page,curr,part());
+const isHanMap=()=>curr===5&&page==='season'&&part()==='map';
+const sourceKeys=()=>worldBook.scope()||isHanMap()?[]:curr===7&&page!=='stats'?[]:sheets.sources(page,curr,part());
 let groupFilter='';
 const hasSaved=()=>catalogDecks().some(d=>book.has(d.id));
 const book=new Set();try{JSON.parse(localStorage.getItem('samguk.v1.saved')||'[]').forEach(x=>{if(typeof x==='string'&&x.length<=96)book.add(x)})}catch{}
@@ -1189,6 +1191,7 @@ function panes(s){
  if(s.id===5)return [
   ['generals','신규 무장과 전법','무장 6명 · 전법 7종',gImage('pack2.png','newshot')],
   ['timeline','시즌 진행 일정','첫날부터 16일차까지',gImage('chronicle.jpg','smoke')],
+  ['map','시즌 지도','진군로와 낙양 황성',`<div class="gImage hm-homeart"><svg viewBox="0 0 88 68" aria-hidden="true"><path fill="#aed3bc" d="M44 1 87 33 43 65 1 34Z"/><path fill="#efba8a" d="m1 34 30-3 20 11 24-1-32 24Z"/><path stroke="white" fill="none" d="m19 19 17 9 7-15M30 46l5-11m14-10 16-8m-20 25 8 15M60 34l19-6"/><path fill="#ffedba" stroke="#af8b51" d="m23 36 22-17 20 13-23 16Z"/><path stroke="#235948" stroke-width="1.4" stroke-dasharray="3 2" d="m18 33 26 1 16-14m-16 14 1 20"/><path fill="#8d4128" d="m43 23 11 8H32Zm-8 10h16v8h-6v-5h-4v5h-6Z"/></svg></div>`],
   ['palace','황성 공략','비각과 도개교 진입 경로',gImage('palace.jpg')],
   ['packs','패업 단계별 카드팩','한정팩 6종의 무장과 전법',gImage('pack0.png','newshot')]
  ];
@@ -1308,6 +1311,7 @@ function render(keep=false){
  page=nav.some(r=>r[0]===v)?v:'home';curr=seasons.some(s=>s.id===Number(num))?Number(num):5;
  if(!retain){refOptions={};atlas.reset();pageFilter='all';query='';groupFilter='';topBar();}
  root.innerHTML=page==='home'?home():page==='season'?seasonPage():page==='simulator'?(curr===7?redCliffs.simulatorGuide():''):catalog();
+ if(isHanMap())hanMap.mount();
  battlePage.render();
  if($('#quick')){$('#quick').value=query;updateList();}
  if($('.slider')){$('.slider').addEventListener('scroll',()=>{const sl=$('.slider'),idx=Math.round(3*sl.scrollLeft/Math.max(1,sl.scrollWidth-sl.clientWidth)); document.querySelectorAll('[data-slide]').forEach((b,i)=>b.classList.toggle('on',i===idx))},{passive:true})}
