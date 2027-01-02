@@ -1,6 +1,8 @@
 'use strict';
 const cardPacks=(()=>{
- const all=[...window.PACKS,...window.KR_PACKS,...window.SAMGUK.koreanPacks];
+ // The Korean preview confirms the 12 W3 lineups. Keep the short names as lookup keys.
+ const season5=window.PACKS.map(p=>({...p,short:p.ko,ko:p.ko.replace(/^명장([1-4])$/,'시즌 명장 $1')}));
+ const all=[...season5,...window.KR_PACKS,...window.SAMGUK.koreanPacks];
  const season=p=>p.sid||(p.art?4:5);
  const seasonIds=[1,2,4,5];
  const has=sid=>seasonIds.includes(sid);
@@ -8,20 +10,20 @@ const cardPacks=(()=>{
  const byName=(cn,sid)=>all.findIndex(p=>p.cn===cn&&season(p)===sid);
  const limited=window.KR_PACKS.map(k=>byName(k.cn,5));
  const list=sid=>sid===4?window.KR_PACKS.map(k=>byName(k.cn,4)):sid===5?[0,1,2,3,4,5,...limited]:all.flatMap((p,i)=>p.sid===sid?[i]:[]);
- const find=(sid,name)=>list(sid).find(i=>all[i].ko===name)??-1;
- const keywords=p=>[p.ko,p.cn,p.alias,p.stage,p.g,p.cn==='神機妙算'?'신묘한 전략':''].filter(Boolean);
+ const find=(sid,name)=>list(sid).find(i=>all[i].ko===name||all[i].short===name)??-1;
+ const keywords=p=>[p.ko,p.short,p.cn,p.alias,p.stage,p.g,p.cn==='神機妙算'?'신묘한 전략':''].filter(Boolean);
  const match=(p,term)=>[...keywords(p),...[...p.hero,...p.skill].flatMap(e=>[e.k,e.z])].some(v=>v&&raw(v).includes(term));
  const group=i=>i<2?'reward':i<6?'named':'phase';
- const source=sid=>`<a class="pack-src" target="_blank" rel="noopener noreferrer" href="https://newslg.biligames.com/news/#news_detail_id=${sid===4?'181785391853085372':'181789724882900186'}">대만 ${h(get(sid).name)} 공지 ${ic('link',14)}</a>`;
- const region=p=>season(p)===5?'대만판':'한국판';
+ const source=sid=>`<a class="pack-src" target="_blank" rel="noopener noreferrer" href="https://newslg.biligames.com/news/#news_detail_id=${sid===4?'181785391853085372':'181789724882900186'}">대만판 ${h(get(sid).name)} 공지 ${ic('link',14)}</a>`;
+ const edition=sid=>sid===5?'한국판 예고':'한국판';
  function catalog(){
    const known=has(curr);
    const description=curr===1?'패업 단계에 따라 열리는 한정팩 6종입니다. 한국판 금색 무장과 전법을 각각 7개씩 확인할 수 있습니다.':
-     curr===2?'한국판 결산 카드팩 2종과 패업 한정팩 6종입니다. 금색 무장과 전법을 확인하고 시즌 1과 구성을 비교하세요.':curr===4?'한국판 패업 한정팩 6종입니다. 각 팩의 금색 무장 8명과 전법 8종을 확인하세요.':curr===5?'대만판 ‘'+h(get(5).name)+'’의 카드 구성입니다. 한정팩 6종에는 시즌 4에서 확인한 한국판 이름을 썼습니다.':'이 시즌에는 등록된 카드팩이 없습니다. 아래에서 자료가 있는 시즌을 선택하세요.';
+     curr===2?'한국판 결산 카드팩 2종과 패업 한정팩 6종입니다. 금색 무장과 전법을 확인하고 시즌 1과 구성을 비교하세요.':curr===4?'한국판 패업 한정팩 6종입니다. 각 팩의 금색 무장 8명과 전법 8종을 확인하세요.':curr===5?'한국판 예고에 공개된 패업·축록 2종, 시즌 명장 4종, 패업 단계별 한정팩 6종입니다.':'이 시즌에는 등록된 카드팩이 없습니다. 아래에서 자료가 있는 시즌을 선택하세요.';
    const selector=`<nav class="pack-seasons" aria-label="카드팩 시즌">${seasonIds.map(sid=>`<button data-season="${sid}" aria-pressed="${sid===curr}"><span>시즌 ${sid}</span>${sid>2?`<small>${h(get(sid).name)}</small>`:''}</button>`).join('')}</nav>`;
    return `<div class="wrap inner-page pack-page">${subtitle([1,4].includes(curr)?'패업 한정 카드팩':'카드팩',description)}${selector}${known?`
      <div class="filters">${field('quick','팩 이름, 무장, 전법 검색')}<div id="buttons"></div></div>
-     <div id="catalog"></div><p class="hint">목록 순서와 실제 해금 순서는 다를 수 있습니다. ${curr===5?'신규 전법 7종은 한국판 이름으로 표기했습니다. '+source(5):'한국판 게임 화면을 기준으로 정리했습니다.'}</p>`:''}</div>`;
+     <div id="catalog"></div><p class="hint">목록 순서와 실제 해금 순서는 다를 수 있습니다. ${curr===5?'팩을 선택하면 무장과 전법, 대만판 참고 자료를 볼 수 있습니다.':'한국판 게임 화면을 기준으로 정리했습니다.'}</p>`:''}</div>`;
  }
  // Keep each capture intact. Display its eight gold slots in the original reading order.
  function art(p,kind,n){
@@ -35,8 +37,8 @@ const cardPacks=(()=>{
    const kind=showSkill?'skill':'hero';
    const hits=term?[...p.hero,...p.skill].filter(j=>raw(j.k).includes(term)||j.z&&raw(j.z).includes(term)).map(j=>j.k):[];
    return `<button class="pack ${p.art?'kr-pack':p.sid?'fg-pack':''}" data-pack="${i}" aria-label="${h(p.ko)} 카드팩 상세">
-     <small>${h(p.g)} · ${region(p)}</small>
-     <h3>${h(p.ko)} ${p.cn&&!p.art?`<span lang="zh-Hant">${h(p.cn)}</span>`:''}</h3>
+     <small>${h(p.g)} · ${edition(season(p))}</small>
+     <h3>${h(p.ko)}</h3>
      ${p.stage?`<span class="fg-stage">${h(p.stage)}에서 해금</span>`:''}
      ${p.sid?localPreview(p,kind):p.art?`<div class="kr-preview">${p[kind].map((j,n)=>`<span class="kr-mini">${art(p,kind,n)}<b>${h(j.k)}</b></span>`).join('')}</div>`:
        `<div class="pack-imgs">${p.hero.map(j=>`<span>${pic(j.k)}</span>`).join('')}</div>`}
@@ -56,7 +58,7 @@ const cardPacks=(()=>{
  function search(term){
    return seasonIds.slice().sort((a,b)=>Number(b===curr)-Number(a===curr)||b-a).map(sid=>{
      const ids=list(sid).filter(i=>match(all[i],term));
-     return ids.length?`<h3>${h(get(sid).name)} 카드팩 · ${region(all[ids[0]])}</h3><div class="chips">${ids.map(i=>`<button data-pack="${i}">${h(all[i].ko)}</button>`).join('')}</div>`:'';
+     return ids.length?`<h3>${h(get(sid).name)} 카드팩 · ${edition(sid)}</h3><div class="chips">${ids.map(i=>`<button data-pack="${i}">${h(all[i].ko)}</button>`).join('')}</div>`:'';
    }).join('');
  }
  function differences(kr,tw,local){
@@ -73,10 +75,9 @@ const cardPacks=(()=>{
     const kr=all[krId],tw=all[twId];
     const regional=kr.regional.map(([a,b],i)=>a.length?`<p class="pack-exception">시즌 4 ${names[i]} 차이　한국판 ${a.map(h).join(' · ')} · 대만판 ${b.map(h).join(' · ')}</p>`:'').join('');
     return `<section class="pack-compare"><h3>시즌별 구성 비교</h3>
-      <p>한국판 ${h(get(4).name)} → 대만판 ${h(get(5).name)}</p><div class="pack-diffs">${differences(kr,tw,true)}</div>
-      ${regional}
+      <p>한국판 ${h(get(4).name)} → ${h(get(5).name)} 예고</p><div class="pack-diffs">${differences(kr,tw,true)}</div>
       <div class="pack-actions"><button class="outline" data-pack="${p.art?twId:krId}">시즌 ${p.art?'5':'4'} ${h(p.ko)} 보기 ${ic('right',15)}</button></div>
-      ${p.art?'':`<details><summary>대만판끼리 비교하기</summary><div class="pack-diffs">${differences(kr,tw,false)}</div>${source(4)}</details>`}</section>`;
+      <details><summary>대만판 시즌 4·5 비교</summary>${regional}<div class="pack-diffs">${differences(kr,tw,false)}</div>${source(4)}</details></section>`;
  }
  function grid(p,kind){
    return `<div class="kr-cards">${p[kind].map(({k},n)=>{
@@ -102,22 +103,29 @@ const cardPacks=(()=>{
       <div class="pack-diffs">${differences(all[prev],all[next],true)}</div>
       <div class="pack-actions"><button class="outline" data-pack="${other}">시즌 ${all[other].sid} ${h(p.ko)} 보기 ${ic('right',15)}</button></div></section>`}`;
  }
+ function taiwanReference(p,i){
+   const banner=p.alias?'':`<img class="picture" loading="lazy" src="./assets/pack${i}.png" alt="대만판 ${h(p.ko)} 공식 배너">`;
+   return `<details><summary>대만판 명칭과 ${banner?'배너':'공지'}</summary>
+     <p class="hint">대만판 카드팩 <strong lang="zh-Hant">${h(p.cn)}</strong></p>
+     <div class="terms">${p.skill.map(j=>`<span>${h(j.k)}<small lang="zh-Hant">${h(j.z)}</small></span>`).join('')}</div>
+     ${banner}${source(5)}</details>`;
+ }
  function detail(i,previous){
    const p=all[i];if(!p)return;
    const back=previous===undefined?backFn():previous;
-   const title=`${h(p.ko)}${p.art||!p.cn?'':` <small lang="zh-Hant">${h(p.cn)}</small>`}`;
+   const title=h(p.ko);
    const body=p.sid?localDetail(p):p.art?`<p class="hint">한국판 패업 한정 · 금색 등급</p><h3>무장 8명</h3>${grid(p,'hero')}<h3>전법 8종</h3>${grid(p,'skill')}
      <p class="hint">대만판 대응 명칭 <strong lang="zh-Hant">${h(p.cn)}</strong> (${h(p.alias)})</p>${compare(p)}`:
-     `<p class="hint">대만 W3 · ${h(p.g)} · 주황 등급</p>
+     `<p class="hint">${edition(5)} · ${h(p.g)} · 금색 등급</p>
       <h3>무장 ${p.hero.length}명</h3>${gridHeroes(p.hero.map(j=>j.k))}
-      <h3>전법 ${p.skill.length}종</h3><div class="terms">${p.skill.map(j=>`<span>${atlas.link(j.k,j.k,5)}<small>${h(j.z)}</small></span>`).join('')}</div>
-      ${p.alias?compare(p):`<details><summary>대만 공식 배너 보기</summary><img class="picture" src="./assets/pack${i}.png" alt="대만판 ${h(p.ko)} 공식 배너"></details>`}
-      ${source(5)}`;
+      <h3>전법 ${p.skill.length}종</h3><div class="terms">${p.skill.map(j=>`<span>${atlas.link(j.k,j.k,5)}</span>`).join('')}</div>
+      ${p.alias?compare(p):''}
+      ${taiwanReference(p,i)}`;
    modal(title,body,'packpop',label(get(season(p)))+' · 카드팩',back);
    box.dataset.packView=i;
    box.dataset.packSeason=season(p);
    box.classList.toggle('kr-detail',!!p.art);
  }
  const containing=(n,sid,kind)=>list(sid).filter(i=>all[i][kind].some(j=>j.k===n)).map(i=>[i,all[i].ko]);
- return {catalog,update,search,detail,containing,find,has};
+ return {catalog,update,search,detail,containing,find,has,edition};
 })();
