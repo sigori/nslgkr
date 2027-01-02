@@ -727,6 +727,7 @@ const worldBook=(()=>{
     (Object.hasOwn(regions,choice)&&(r.area==='AS'||(choice==='kr'&&r.area==='KR')||
       (choice==='vn'&&r.area==='VN')||(tcRegions.includes(choice)&&r.area==='TC')));
   const compact=s=>raw(String(s).normalize('NFKC')).replace(/[()[\]#.:/]/g,'');
+  const formerCode=q=>rows.flatMap(r=>r.aliases||[]).find(s=>/^(?:SP|VN)-\d{3}$/.test(s)&&compact(s)===q);
   const terms=r=>[r.area,areas[r.area],brand(r),...(r.aliases||[]),...r.codes,...r.codes.map(c=>r.area+c)];
   const regionList=r=>Object.keys(regions).filter(k=>matchesRegion(r,k)).map(k=>regions[k]);
   const match=(r,q)=>!q||[...terms(r),...regionList(r),...regionList(r).flatMap(n=>r.codes.map(c=>n+c)),
@@ -826,6 +827,7 @@ const worldBook=(()=>{
     const short=['as','tc','kr','vn','sp','번체권','아시안컵','아시아컵'].includes(key);
     let suffix='',caption='';
     if(exact){suffix='/'+exact;caption=r.area+' '+exact+' · '+labelFor(r.season)+(planned.includes(r)?' 개설 예정':'');}
+    else if(formerCode(key)){suffix='/'+formerCode(key);caption=formerCode(key)+' 이전 번호 · '+pretty(matchSet[0])+' 전환 그룹';}
     else if(locationKey){suffix='/all/'+locationKey;caption=regions[locationKey]+'에서 이용하는 서버';}
     else if(relevant||short){
       const selected=matchSet.map(x=>codesOf(x,key));
@@ -861,7 +863,7 @@ const worldBook=(()=>{
       <div class="ws-kicker">중국 본토 · 별도 운영</div>
       <h2>시나리오 선택 서버</h2>
       <p>W15는 전환 전 번호입니다. 전구 안에서 시나리오를 선택하므로 한국·번체판의 시즌 1~7 집계와 구분합니다.</p>
-      <p>12월 25일 운영진이 1차 69개 서버의 매칭 완료를 발표했습니다. 공지상 시작은 12월 26일 중국 10시(한국 11시)입니다. 실제 개방 여부는 확인 중입니다.</p>
+      <p>2026년 12월 25일 운영진이 1차 69개 서버의 매칭 완료를 발표했습니다. 12월 31일에는 결수하비가 교전 단계에 들어갔다고 알렸습니다. 각 전구의 실제 개방 여부와 새 번호는 별도 확인이 필요합니다.</p>
       <ul>
         <li><b>12월 23일 · 선행 전구 z19-001</b><div>${c.first.join(' · ')}<p>세 서버는 결수하비(决水下邳)로 전환했습니다.</p></div></li>
         <li><b>12월 26일 · A차</b><div>z19-002 · W15-0001~0061 중 선행 3개 제외<p>58개 서버가 결수하비 또는 이사쟁공(二士争功)을 선택합니다.</p></div></li>
@@ -920,7 +922,7 @@ const worldBook=(()=>{
       <header class="ws-top"><div><h1>TC 서버 목록</h1><p>대만·홍콩·마카오·싱가포르·말레이시아 등 번체권 · <span>게임 목록 ${gameStamp}</span><span class="ws-asof"></span></p></div>
         <div class="ws-count"><span><b>${count(rows.filter(r=>r.area==='TC'))}</b>개</span><small>확인한 서버</small></div>
       </header>
-      <div class="tc-lead">${ic('world',19)}<p>한국 <b>S-2018</b>과 함께 공지된 서버는 <b>S-0022</b>와 <b>S-0023</b>입니다. <b>W2-0009</b>와 <b>W1-0014</b>는 게임에서 확인했으며 한국 W2와의 합류는 미정입니다.</p></div>
+      <div class="tc-lead">${ic('world',19)}<p><b>1월 9일</b>에는 S-0022·0023과 한국 S-2018이, <b>1월 16일</b>에는 S-0024와 한국 S-2019가 천하의 패업으로 이동합니다. W2-0009와 W1-0014의 한국 W2 합류 여부는 미정입니다.</p></div>
       <div class="tc-tools">
         <div class="tc-tabs" role="group" aria-label="TC 서버 분류">${[['all',['전체']],...Object.entries(tcTabs)].map(([k,[name]])=>
           `<button type="button" data-tc-group="${k}" aria-pressed="${tab===k}">${name}</button>`).join('')}</div>
@@ -970,7 +972,7 @@ const worldBook=(()=>{
     if(peek()[0]==='tc')return tcPage();
     const [s,k]=peek(),cn=s==='cn';
     const sid=/^[1-7]$/.test(s)?s:'';
-    const code=[...rows,...planned].flatMap(r=>r.codes).find(c=>c===s)||rows.find(r=>r.aliases?.includes(s))?.codes[0]||'';
+    const code=[...rows,...planned].flatMap(r=>r.codes).find(c=>c===s)||formerCode(compact(s||''))||rows.find(r=>r.aliases?.includes(s))?.codes[0]||'';
     const filter=regionValid(k)?k:'';
     return `<div class="wrap ws-page">
       <div class="ws-nav"><a href="#${curr}/season/overview">${ic('back',16)} ${h(label(sel()))} 가이드</a>
@@ -991,12 +993,20 @@ const worldBook=(()=>{
          <label><span>시각</span><select id="ws-clock" aria-label="표시 시간대">${Object.entries(book.zones).map(([key,v])=>option(key,v[0]+' 시각','kr')).join('')}</select></label>
          <button type="button" aria-label="검색과 필터 초기화" data-ws-clear>${ic('refresh',15)}초기화</button>
         </div>
-        <div class="ws-meta"><span id="ws-message" role="status"></span><button type="button" data-ws-jump>개설·전환 일정 ${ic('down',15)}</button></div>
+        <div class="ws-meta"><span id="ws-message" role="status"></span><button type="button" data-ws-jump>정산·전환 일정 ${ic('down',15)}</button></div>
         <div id="ws-output"></div>
       </section>
+      <details class="ws-about"><summary>시즌 정산 후 준비할 일</summary>
+        <p><b>전투부대</b> · 정산 후 부대를 만들거나 가입할 수 있습니다. 자동 매칭은 부대 결성 단계가 시작되기 전에 선택합니다.</p>
+        <p><b>탁본 배낭</b> · 장비와 탈것은 기본 각 2개, 천하유람으로 각 4개까지 보관할 수 있습니다. 넣지 않은 장비와 탈것은 시즌 전환 시 삭제됩니다.</p>
+        <p><b>시즌 창고</b> · 새 시즌 캐릭터 생성 후 72시간 이내에 장비와 탈것을 각각 최대 4개까지 꺼낼 수 있습니다. 꺼낸 아이템은 해당 시즌 종료 시 사라집니다.</p>
+        <p><b>시작 지역</b> · 대장이 선점한 지역은 추천으로 표시됩니다. 부대원과 대장 모두 새 시즌에 직접 선택해야 합니다.</p>
+        ${sources(['krW2','krJan16','twW5'])}
+      </details>
       <details class="ws-about" open><summary>지역별 서버 구분과 자료 범위</summary>
         <p><b>KR</b>은 한국, <b>VN</b>은 베트남, <b>TC</b>는 대만·홍콩·마카오·싱가포르·말레이시아 등 번체권입니다.</p>
-        <p><b>AS</b>와 <b>아시안컵 SP</b>는 공용 서버입니다. 한국 공지에 나온 7개 지역과 번체판 공지에 추가로 명시된 인도네시아·태국·필리핀·라오스·캄보디아·미얀마까지 13개 지역에서 이용합니다. 여러 지역에 걸쳐도 같은 번호는 한 번만 셉니다.</p>
+        <p><b>AS</b>는 아시아 공용 서버입니다. 아시안컵 SP-001~003의 전환 후 공용 S시즌 목록에는 S-8001·8002가 표시됩니다. 한국 공지에 나온 7개 지역과 번체판 공지에 추가로 명시된 인도네시아·태국·필리핀·라오스·캄보디아·미얀마까지 13개 지역에서 이용합니다. 여러 지역에 걸쳐도 같은 번호는 한 번만 셉니다.</p>
+        <p><b>이전 번호 검색</b> · 아시안컵 SP-001~003은 S-8001·8002, 베트남 VN-001~007은 S-4001·4002 전환 그룹으로 찾을 수 있습니다. 이전 번호별 배정은 확인되지 않았습니다.</p>
         <p><b>게임 서버 목록</b> · ${gameStamp}<br>서버 번호와 개설 시각을 게임에서 확인했습니다. 로그인용 항목과 이전 번호는 집계에서 제외했습니다.</p>
         <p><b>공식 공지</b> · ${stamp}<br>정산일과 다음 시즌 일정은 운영진 공지를 따릅니다. 혼잡도는 서버 선택 화면을 확인한 당시의 상태입니다.</p>
         ${sources(book.regionRefs)}
@@ -1012,7 +1022,7 @@ const worldBook=(()=>{
     const schedule=next?`<time datetime="${next.open}">${fmt(next.open)}</time> · ${labelFor(r.to)}${isDue?' (예정일 경과)':''}`:'일정 미공개';
     return `<details class="ws-item" data-codes="${r.codes.join(' ')}">
       <summary><span class="ws-code"><i class="ws-${r.area}">${r.area}</i><b>${codeRange(r.codes)}</b>
-        <small>${h(brand(r))}${r.refs.includes('vnAS4Open')?' · 신규':''}${r.codes.length>1?' · '+r.codes.length+'개':''}</small></span>
+        <small>${h(brand(r))}${r.start<=book.gameChecked&&midnightKst(book.gameChecked)-midnightKst(r.start)<168*hourMs?' · 신규':''}${r.codes.length>1?' · '+r.codes.length+'개':''}</small></span>
         <span class="ws-progress">${dayTag(r)}</span>
         <span class="ws-open"><em>개설 </em>${start}</span>
         <span class="ws-close"><em>정산 </em>${closed}</span>
@@ -1021,10 +1031,11 @@ const worldBook=(()=>{
       </summary>
       <div class="ws-detail">
         ${r.codes.length>1?`<div class="ws-ids">${r.codes.map(id=>`<span>${id}</span>`).join('')}</div>`:''}
-        ${r.start?`<p><b>개설</b> · ${day(r.start)} ${opened} · 게임 서버 목록 기준</p>`:''}
+        ${r.start?`<p><b>개설</b> · ${r.start.slice(0,4)}년 ${day(r.start)} ${opened} · 게임 서버 목록 기준</p>`:''}
         ${r.screen?`<p><b>${r.area==='TC'?'TC':'한국판'} 서버 선택 화면</b> · ${fmt(r.screenDate)} 확인${r.seenStatus?' 당시 '+h(r.seenStatus):''}</p>`:''}
         ${r.note?`<p>${h(r.note)}</p>`:''}
         ${next?`<p><b>정산·전투부대 결성</b> · ${day(next.close)} ${hour}</p>
+          ${r.to!==7&&book.matchDates[r.cycle]?`<p><b>매칭 시작</b> · ${day(book.matchDates[r.cycle][0])} ${hour} <br><b>지역 선점</b> · ${day(book.matchDates[r.cycle][1])} ${clockTime($('#ws-clock').value,21)} · ${clockTime($('#ws-clock').value,23)} 점검</p>`:''}
           <p><b>${h(labelFor(r.to))} 전환</b> · ${day(next.open)} ${hour} ${isDue?'예정일 경과 · 새 번호 확인 필요':'예정'}</p>`:''}
         ${sources(r.refs)}
       </div>
@@ -1044,7 +1055,7 @@ const worldBook=(()=>{
   function plans(records,newOnes,hour){
     const groups=eventGroups(records,newOnes);
     return `<section id="ws-plans" tabindex="-1" class="ws-plans">
-      <h2>${ic('calendar',20)}개설·전환 일정</h2>
+      <h2>${ic('calendar',20)}정산·전환 일정</h2>
       <p>정산 후에도 다음 시즌이 시작될 때까지는 이전 시즌과 번호로 표시합니다. 같은 날짜에 같은 시즌으로 이동해도 배정되는 전장은 다를 수 있습니다.</p>
       ${groups.length?groups.map(g=>{
        const list=concise(g.rows),next=nextTime(g.open);
@@ -1103,7 +1114,7 @@ const worldBook=(()=>{
     const current=permitted.filter(r=>!sid||sid===r.season);
     const total=count(current);
     if(sync){
-      const id=[...rows,...planned].flatMap(x=>x.codes).find(x=>compact(x)===term);
+      const id=[...rows,...planned].flatMap(x=>x.codes).find(x=>compact(x)===term)||formerCode(term);
       const pk=id&&!sid?id:sid||'all';
       const url='#'+curr+'/season/servers'+(sid||region||id?'/'+pk:'')+(region?'/'+region:'');
       if(location.hash!==url)history.replaceState(null,'',url);
@@ -1131,8 +1142,12 @@ const worldBook=(()=>{
     const empty=tcHit||(historyBlock?'':!body?`<div class="ws-blank">${ic('search',21)}<b>조건에 맞는 서버가 없습니다.</b><span>공개 자료에서 확인한 번호만 표시합니다.</span><button type="button" data-ws-clear>전체 서버 보기</button></div>`:'');
     const special=region&&regionValid(region)?`<p class="ws-filterhint">${Object.hasOwn(regions,region)?
       regions[region]+'에서 이용할 수 있는 공용 서버'+(tcRegions.includes(region)?'와 번체권 서버':region==='kr'?'와 한국 서버':region==='vn'?'와 베트남 서버':'')+'를 표시합니다.':areas[region]+' 번호만 표시합니다.'}</p>`:'';
-    $('#ws-output').innerHTML=`${special}${body?listTop:''}${body||empty}${body?'':historyBlock}
-      <div class="ws-note">${ic('book',15)}<span>개설일이 1일 차이며 한국 시각 자정에 일차가 바뀝니다. 서버 번호를 누르면 개별 번호와 출처를 볼 수 있습니다. 개설일은 2026년, 1월 일정은 2027년 기준입니다.</span></div>
+    const previous=formerCode(term);
+    const grouped=previous&&current.length?`<p class="ws-filterhint"><b>${h(previous)}</b>은 전환 전 번호입니다. 아래 두 서버는 같은 전환 그룹이며 개별 배정은 미확인입니다.</p>`:'';
+    const settleDays=[...new Set(current.filter(r=>r.cycle).map(r=>cycles[r.cycle].close))].sort();
+    const brief=!term&&settleDays.length?`<p class="ws-filterhint">${settleDays.map(d=>`<b>${day(d)} 정산</b> ${count(current.filter(r=>cycles[r.cycle]?.close===d))}개`).join(' · ')}${current.some(r=>!r.cycle)?' · 일정 미확인 '+count(current.filter(r=>!r.cycle))+'개':''}</p>`:'';
+    $('#ws-output').innerHTML=`${special}${grouped}${brief}${body?listTop:''}${body||empty}${body?'':historyBlock}
+      <div class="ws-note">${ic('book',15)}<span>개설일이 1일 차이며 한국 시각 자정에 일차가 바뀝니다. 서버 번호를 누르면 개별 번호와 출처를 볼 수 있습니다. 11~12월은 2026년, 1월은 2027년입니다.</span></div>
       ${plans(timeline,fresh,hour)}${body?historyBlock:''}`;
     refreshDays();
   }

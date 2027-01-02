@@ -9090,7 +9090,7 @@ window.SAMGUK = {
   "editions": {"refs":{"out":["한국 공략소","시즌 1 결산과 탁본","https://newslg-kr.biligames.com/gameguide/h5/#/article/2056286059786199042?id=2056286059786199042"],"next":["한국 공략소","새 시즌 전환 안내","https://newslg-kr.biligames.com/gameguide/h5/#/article/2069341541279899649?id=2069341541279899649"],"score":["한국 공략소","개인 시즌 점수","https://newslg-kr.biligames.com/gameguide/h5/#/article/2086734784028123137?id=2086734784028123137"],"career":["한국 공략소","직업별 스킬","https://newslg-kr.biligames.com/gameguide/h5/#/article/2104489319446392834?id=2104489319446392834"],"tech":["한국 공략소","동맹 기술 공략","https://newslg-kr.biligames.com/gameguide/h5/#/article/2121144317634719745?id=2121144317634719745"],"km1":["공식 카페","천하의 패업 지도","https://cafe.naver.com/f-e/cafes/31617798/articles/4144"],"kr1":["공식 카페","연의 사건과 보상","https://cafe.naver.com/f-e/cafes/31617798/articles/4203"],"km2":["공식 카페","남군의 봉화 프리뷰","https://cafe.naver.com/f-e/cafes/31617798/articles/5350"],"km3":["공식 카페","한실의 융성 프리뷰","https://cafe.naver.com/f-e/cafes/31617798/articles/5696"],"k2":["공식 카페","풍운재기","https://cafe.naver.com/f-e/cafes/31617798/menus/66"],"tw":["대만 공략소","시즌 목차","https://newslg.biligames.com/gameguide/h5/?lang=zh#/"],"s1map":["대만 공략소","S1 개편 지도","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2069693741838688257?id=2069693741838688257"],"s1capital":["대만 공략소","경기 공략","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2069706770873638913?id=2069706770873638913"],"s1dong":["대만 공략소","동탁 부대","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2069702725500985346?id=2069702725500985346"],"s1end":["대만 공략소","S1 개편 결산","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2069708067542720513?id=2069708067542720513"],"change":["대만 공략소","시즌별 전직","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2068961784822407170?id=2068961784822407170"],"chaos":["대만 공략소","명성과 전란","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2052756874019905537?id=2052756874019905537"],"merge":["대만 공략소","합맹 조건","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2052326613914394625?id=2052326613914394625"],"debate":["대만 공략소","군웅공론","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2052750203952472066?id=2052750203952472066"],"w1map":["대만 공략소","격문과 인덕 통치","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067496905393479681?id=2067496905393479681"],"w1end":["대만 공략소","W1 결산","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067512975584043009?id=2067512975584043009"],"w2map":["대만 공략소","2레벨 전장","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067093170120990722?id=2067093170120990722"],"w2end":["대만 공략소","W2 결산","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067180305784152066?id=2067180305784152066"],"scoreTw":["대만 공략소","개인 패업 점수","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067177313974525953?id=2067177313974525953"],"w2tech":["대만 공략소","동맹 기술","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067176904690147330?id=2067176904690147330"],"w3end":["대만 공략소","W3 결산","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067196423257104386?id=2067196423257104386"],"w3skills":["대만 공략소","연의 전법","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067195366007283713?id=2067195366007283713"],"w3growth":["대만 공략소","난세의 봉화","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067194185109381121?id=2067194185109381121"],"w3hero":["대만 공략소","신규 무장과 전법","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067194044369510402?id=2067194044369510402"],"map":["대만 공략소","W4 전장 해설","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2117564347591208962?id=2117564347591208962"],"roads":["대만 공략소","잔도와 기습","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067212714747535361?id=2067212714747535361"],"fort":["대만 공략소","성지와 거점","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067210926992564225?id=2067210926992564225"],"aides":["대만 공략소","막료","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067210008666480641?id=2067210008666480641"],"guests":["대만 공략소","문객과 모집","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067209840906903554?id=2067209840906903554"],"w4end":["대만 공략소","W4 결산","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067213166243389442?id=2067213166243389442"],"w4hero":["대만 공략소","신규 무장과 전법","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2067209698581585921?id=2067209698581585921"],"nextMap":["대만 공략소","W5 수전 지도","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2132748839662432258?id=2132748839662432258"],"nextTech":["대만 공략소","수전 기술","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2132779393816506370?id=2132779393816506370"],"nextJob":["대만 공략소","직업 전문화","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2132778889891852289?id=2132778889891852289"],"pressfirst":["OMG","S1 개편과 남군의 봉화","https://spz-news-web.omg.com.tw/News/NewsContent?NewsID=32831"],"presss2":["4Gamers","3월 고급 병종 도입","https://www.4gamers.com.tw/news/detail/77497/newslg-cht-s2-new-system-new-heros-new-strategy-update"],"presss3":["2000FUN","4월 풍운재기 출시","https://www.2000fun.com/282685"],"pressw1":["4Gamers","천하의 패업 소개","https://www.4gamers.com.tw/news/detail/80009/sango-mouditianxia-first-conquest-season-yezhu-shanhe-zhuge-liang"],"pressw3":["Taghobby","한실의 융성 소개","https://www.taghobby.com/archives/951117"],"pressw4":["4Gamers","진창지위 소개","https://www.4gamers.com.tw/news/detail/83296/sango-mouditianxia-new-season-upcoming-the-siege-of-chencang-ans-supreme-strategist-zhou-yu-update"],"cbTeams":["대만 공략소","진영별 편성","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2132800123711041538?id=2132800123711041538"],"cbEnd":["대만 공략소","패업·등극 정산","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2132798188442398721?id=2132798188442398721"],"cbPvp":["대만 공략소","PvP 추천 조합","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2132780134912274434?id=2132780134912274434"],"cbBonds":["대만 공략소","시즌 인연과 전법","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2132692145406259201?id=2132692145406259201"],"cbShips":["대만 공략소","수전과 전선","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2132474155914014722?id=2132474155914014722"],"cbOfficers":["대만 공략소","신규 무장·전법","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2132453615987896321?id=2132453615987896321"],"cbStart":["대만 공략소","개척과 부품","https://newslg.biligames.com/gameguide/h5/?lang=zh#/article/2132438787407785986?id=2132438787407785986"]},"listing":[["S1","시즌 1","S1 개편판","한국 6개, 대만 개편 서버 4개 시작 지역","S1賽季煥新"],["S2","풍운재기","風雲再起","현재 S2 표기와 출시 당시의 S3 비교","風雲再起 英雄覓處"],["W1","천하의 패업","業鑄山河","고도·격문·전직과 동맹별 결산","업주산하 業鑄山河 业铸山河"],["W2","남군의 봉화","南郡烽起","1차 정산과 남군 진입 시각","남군봉기 남군풍기 南郡烽起"],["W3","한실의 융성","興漢討逆","성지 연소·연의 전법과 패업 보상","흥한토역 興漢討逆 兴汉讨逆"],["W4","진창지위","陳倉之圍","대만판 일정·거점·막료와 문객","陳倉之圍 陈仓之围"],["W5","적벽경도","赤壁驚濤","미부인·유선과 전법 7종, 수전 일정","赤壁惊涛 赤壁驚濤"]]},
   "koreanPacks": [{"sid":1,"ko":"황건적의 난","g":"패업 한정","hero":[{"k":"장각"},{"k":"여몽"},{"k":"장비"},{"k":"장보"},{"k":"장량"},{"k":"황충"},{"k":"견희"}],"skill":[{"k":"청천벽력"},{"k":"인재 기용"},{"k":"기문둔갑"},{"k":"천리기습"},{"k":"청풍 질주"},{"k":"견고한 방어"},{"k":"기습 제압"}],"stage":"연합군 집결"},{"sid":1,"ko":"한실의 위기","g":"패업 한정","hero":[{"k":"동탁"},{"k":"화타"},{"k":"이유"},{"k":"채문희"},{"k":"순욱"},{"k":"태사자"},{"k":"손견"}],"skill":[{"k":"세금 과징수"},{"k":"광풍의 분노"},{"k":"구름과 바람"},{"k":"준비 완료"},{"k":"전력 지원"},{"k":"강철의 의지"},{"k":"결사의 다짐"}],"stage":"격전의 호뢰"},{"sid":1,"ko":"기문팔진","g":"패업 한정","hero":[{"k":"제갈량"},{"k":"황월영"},{"k":"등애"},{"k":"장합"},{"k":"우금"},{"k":"노숙"},{"k":"감녕"}],"skill":[{"k":"예측의 신"},{"k":"보급 차단"},{"k":"천하평론"},{"k":"최상의 지략"},{"k":"허점 공격"},{"k":"충신의 기재"},{"k":"일인천군"}],"stage":"낙양 포위"},{"sid":1,"ko":"용맹한 자태","g":"패업 한정","hero":[{"k":"주유"},{"k":"손상향"},{"k":"마초"},{"k":"소교"},{"k":"황개"},{"k":"하후연"},{"k":"서서"}],"skill":[{"k":"파죽지세"},{"k":"신속전개"},{"k":"정의의 희생"},{"k":"방화범"},{"k":"화공전술"},{"k":"철기병 돌격"},{"k":"팔방전"}],"stage":"연맹 분열"},{"sid":1,"ko":"금과철마","g":"패업 한정","hero":[{"k":"여포"},{"k":"초선"},{"k":"대교"},{"k":"손책"},{"k":"서황"},{"k":"방덕"},{"k":"주창"}],"skill":[{"k":"원문사극"},{"k":"예리한 통찰"},{"k":"백전불태"},{"k":"천군 소탕"},{"k":"경무장"},{"k":"창고 기습"},{"k":"예리한 판단"}],"stage":"용호상박"},{"sid":1,"ko":"군웅축록","g":"패업 한정","hero":[{"k":"곽가"},{"k":"관우"},{"k":"원소"},{"k":"안량"},{"k":"문추"},{"k":"조인"},{"k":"추씨"}],"skill":[{"k":"칠군수몰"},{"k":"출기불의"},{"k":"재해 이용"},{"k":"전략 계획"},{"k":"고요한 제압"},{"k":"포위 돌파"},{"k":"청낭 치료"}],"stage":"태뢰 제사"},{"sid":2,"ko":"패업","g":"결산 보상","hero":[{"k":"사마의"},{"k":"가후"},{"k":"방통"},{"k":"육손"},{"k":"주태"},{"k":"장료"},{"k":"악진"},{"k":"마운록"},{"k":"감부인"},{"k":"진궁"},{"k":"법정"},{"k":"공손찬"},{"k":"전풍"}],"skill":[{"k":"병력 강화"},{"k":"요새 함락"},{"k":"일심협력"},{"k":"연전연승"},{"k":"금성의 철벽"},{"k":"적재적소"},{"k":"허실 간파"},{"k":"삼군 압도"},{"k":"맹렬한 화염"},{"k":"틈새 공략"},{"k":"기민한 전술"},{"k":"도광양회"},{"k":"음과 양"},{"k":"난공불락"}],"stage":""},{"sid":2,"ko":"축록","g":"결산 보상","hero":[{"k":"방통"},{"k":"가후"},{"k":"주태"},{"k":"장료"},{"k":"악진"},{"k":"마운록"},{"k":"감부인"},{"k":"진궁"},{"k":"공손찬"},{"k":"법정"},{"k":"전풍"}],"skill":[{"k":"병력 강화"},{"k":"요새 함락"},{"k":"일심협력"},{"k":"연전연승"},{"k":"금성의 철벽"},{"k":"적재적소"},{"k":"허실 간파"},{"k":"삼군 압도"},{"k":"맹렬한 화염"},{"k":"틈새 공략"},{"k":"도광양회"},{"k":"음과 양"},{"k":"난공불락"}],"stage":""},{"sid":2,"ko":"황건적의 난","g":"패업 한정","hero":[{"k":"장료"},{"k":"방통"},{"k":"장각"},{"k":"장비"},{"k":"장보"},{"k":"장량"},{"k":"황충"},{"k":"견희"}],"skill":[{"k":"금성의 철벽"},{"k":"도광양회"},{"k":"삼군 압도"},{"k":"청천벽력"},{"k":"인재 기용"},{"k":"기문둔갑"},{"k":"천리기습"},{"k":"청풍 질주"}],"stage":""},{"sid":2,"ko":"군웅축록","g":"패업 한정","hero":[{"k":"육손"},{"k":"주태"},{"k":"곽가"},{"k":"관우"},{"k":"원소"},{"k":"안량"},{"k":"문추"},{"k":"추씨"}],"skill":[{"k":"허실 간파"},{"k":"출기불의"},{"k":"재해 이용"},{"k":"전략 계획"},{"k":"틈새 공략"},{"k":"적재적소"},{"k":"칠군수몰"},{"k":"청낭 치료"}],"stage":""},{"sid":2,"ko":"한실의 위기","g":"패업 한정","hero":[{"k":"사마의"},{"k":"가후"},{"k":"전풍"},{"k":"동탁"},{"k":"화타"},{"k":"이유"},{"k":"순욱"},{"k":"손견"}],"skill":[{"k":"연전연승"},{"k":"병력 강화"},{"k":"세금 과징수"},{"k":"광풍의 분노"},{"k":"구름과 바람"},{"k":"준비 완료"},{"k":"전력 지원"},{"k":"강철의 의지"}],"stage":""},{"sid":2,"ko":"금과철마","g":"패업 한정","hero":[{"k":"공손찬"},{"k":"진궁"},{"k":"여포"},{"k":"초선"},{"k":"대교"},{"k":"손책"},{"k":"서황"},{"k":"주창"}],"skill":[{"k":"난공불락"},{"k":"맹렬한 화염"},{"k":"원문사극"},{"k":"예리한 통찰"},{"k":"백전불태"},{"k":"천군 소탕"},{"k":"경무장"},{"k":"창고 기습"}],"stage":""},{"sid":2,"ko":"용맹한 자태","g":"패업 한정","hero":[{"k":"감부인"},{"k":"마운록"},{"k":"주유"},{"k":"손상향"},{"k":"마초"},{"k":"소교"},{"k":"황개"},{"k":"하후연"}],"skill":[{"k":"요새 함락"},{"k":"일심협력"},{"k":"파죽지세"},{"k":"신속전개"},{"k":"정의의 희생"},{"k":"방화범"},{"k":"화공전술"},{"k":"철기병 돌격"}],"stage":""},{"sid":2,"ko":"기문팔진","g":"패업 한정","hero":[{"k":"악진"},{"k":"법정"},{"k":"제갈량"},{"k":"황월영"},{"k":"등애"},{"k":"우금"},{"k":"노숙"},{"k":"감녕"}],"skill":[{"k":"음과 양"},{"k":"기민한 전술"},{"k":"보급 차단"},{"k":"천하평론"},{"k":"최상의 지략"},{"k":"허점 공격"},{"k":"충신의 기재"},{"k":"일인천군"}],"stage":""}],
   "world": {
-    "checked": "2026-12-26",
+    "checked": "2027-01-02",
     "regions": {
       "kr": "한국",
       "tw": "대만",
@@ -9132,17 +9132,13 @@ window.SAMGUK = {
       "tcCup"
     ],
     "cycles": {
-      "cup": {
-        "close": "2026-12-26",
-        "open": "2027-01-02"
-      },
       "first": {
         "close": "2027-01-02",
         "open": "2027-01-09"
       },
-      "vnFirst": {
-        "close": "2026-12-26",
-        "open": "2027-01-02"
+      "second": {
+        "close": "2027-01-09",
+        "open": "2027-01-16"
       }
     },
     "rows": [
@@ -9204,32 +9200,21 @@ window.SAMGUK = {
           "krAS4",
           "vnNew"
         ],
-        "note": "12월 26일 베트남 운영진이 정식 개설을 알렸습니다. 1월 9일 풍운재기 전환 대상인 AS-001·002와는 별도입니다."
+        "note": "2026년 12월 26일에 개설했습니다. 1월 9일 풍운재기 전환 대상은 AS-001과 AS-002입니다."
       },
       {
         "season": 1,
         "area": "AS",
         "codes": [
-          "SP-001",
-          "SP-002",
-          "SP-003"
+          "AS-005"
         ],
-        "start": "2026-11-28",
-        "to": 2,
-        "cycle": "cup",
+        "start": "2027-01-01",
         "refs": [
-          "krSP",
-          "twSP",
-          "krCup",
-          "tcCup"
+          "krAS5",
+          "twAS5",
+          "vnAS5"
         ],
-        "note": "아시안컵 테마 서버입니다. 일반 AS 서버보다 먼저 정산합니다.",
-        "aliases": [
-          "Asia Cup",
-          "아시아컵",
-          "아시안컵",
-          "아시아 최강전"
-        ]
+        "note": "새해 첫날인 금요일에 개설했습니다. 한국·번체권·베트남의 공지와 게임 개설 시각이 일치합니다."
       },
       {
         "season": 1,
@@ -9258,67 +9243,6 @@ window.SAMGUK = {
         "screen": true,
         "screenDate": "2026-12-25",
         "seenStatus": "포화"
-      },
-      {
-        "season": 1,
-        "area": "VN",
-        "codes": [
-          "VN-001",
-          "VN-002",
-          "VN-003",
-          "VN-004"
-        ],
-        "start": "2026-11-26",
-        "refs": [
-          "vnOpen1",
-          "vnFirst"
-        ],
-        "startKst": 12,
-        "cycle": "vnFirst",
-        "to": 2
-      },
-      {
-        "season": 1,
-        "area": "VN",
-        "codes": [
-          "VN-005"
-        ],
-        "start": "2026-11-27",
-        "refs": [
-          "vnFirst"
-        ],
-        "cycle": "vnFirst",
-        "to": 2,
-        "startKst": 12
-      },
-      {
-        "season": 1,
-        "area": "VN",
-        "codes": [
-          "VN-006"
-        ],
-        "start": "2026-11-29",
-        "refs": [
-          "vnOpen6",
-          "vnFirst"
-        ],
-        "startKst": 13,
-        "cycle": "vnFirst",
-        "to": 2
-      },
-      {
-        "season": 1,
-        "area": "VN",
-        "codes": [
-          "VN-007"
-        ],
-        "start": "2026-12-02",
-        "refs": [
-          "vnFirst"
-        ],
-        "cycle": "vnFirst",
-        "to": 2,
-        "startKst": 12
       },
       {
         "season": 1,
@@ -9447,6 +9371,55 @@ window.SAMGUK = {
         "startKst": 12
       },
       {
+        "season": 1,
+        "area": "VN",
+        "codes": [
+          "VN-017"
+        ],
+        "start": "2026-12-27",
+        "startKst": 12,
+        "refs": [
+          "vnOpen17"
+        ]
+      },
+      {
+        "season": 1,
+        "area": "VN",
+        "codes": [
+          "VN-018"
+        ],
+        "start": "2026-12-29",
+        "startKst": 12,
+        "refs": [
+          "vnOpen18"
+        ]
+      },
+      {
+        "season": 2,
+        "area": "AS",
+        "codes": [
+          "S-8001",
+          "S-8002"
+        ],
+        "start": "2027-01-02",
+        "refs": [
+          "krCup2",
+          "twCup2",
+          "krSP",
+          "twSP"
+        ],
+        "aliases": [
+          "Asia Cup",
+          "아시아컵",
+          "아시안컵",
+          "아시아 최강전",
+          "SP-001",
+          "SP-002",
+          "SP-003"
+        ],
+        "note": "아시안컵 SP-001~003의 시즌 전환 후 게임에 표시된 공용 서버 두 곳입니다. 기존 서버별 배정은 확인되지 않았습니다."
+      },
+      {
         "season": 2,
         "area": "KR",
         "codes": [
@@ -9464,7 +9437,7 @@ window.SAMGUK = {
           "krS28"
         ],
         "screen": true,
-        "note": "일부 통합 안내에는 S-2008로 적혀 있습니다. 게임의 S시즌 목록과 양쪽 정산 공지는 S-2018로 일치합니다. S-2008은 10월 3일 전환 대상이었습니다.",
+        "note": "한국 운영진의 통합 안내와 정산 공지 모두 S-2018을 명시합니다. 같은 차수의 번체권 서버는 S-0022와 S-0023입니다.",
         "screenDate": "2026-12-25"
       },
       {
@@ -9475,11 +9448,17 @@ window.SAMGUK = {
         ],
         "start": "2026-12-19",
         "refs": [
+          "krJan16",
+          "twJan16",
+          "krJoin2",
+          "twJoin2",
           "krS29"
         ],
         "screen": true,
-        "note": "1월 9일 전환 공지에 포함되지 않았습니다.",
-        "screenDate": "2026-12-25"
+        "note": "한국 S-2019와 번체권 S-0024는 1월 9일에 정산하고 1월 16일에 천하의 패업을 시작합니다. S-2019는 시즌이 28일로 짧아 풍운전 보상으로 명장령 5개와 ‘띠용?!’ 이모티콘 1개를 우편으로 지급할 예정입니다.",
+        "screenDate": "2026-12-25",
+        "to": 3,
+        "cycle": "second"
       },
       {
         "season": 2,
@@ -9525,12 +9504,40 @@ window.SAMGUK = {
         ],
         "start": "2026-12-12",
         "refs": [
+          "krJan16",
+          "twJan16",
+          "krJoin2",
+          "twJoin2",
           "twW1"
         ],
-        "note": "S-0022·S-0023의 천하의 패업 전환 공지에는 포함되지 않았습니다.",
+        "note": "한국 S-2019와 번체권 S-0024는 1월 9일에 정산하고 1월 16일에 천하의 패업을 시작합니다.",
         "screen": true,
         "screenDate": "2026-12-25",
-        "seenStatus": "원활"
+        "seenStatus": "원활",
+        "to": 3,
+        "cycle": "second"
+      },
+      {
+        "season": 2,
+        "area": "VN",
+        "codes": [
+          "S-4001",
+          "S-4002"
+        ],
+        "start": "2027-01-02",
+        "refs": [
+          "vnFirst"
+        ],
+        "aliases": [
+          "VN-001",
+          "VN-002",
+          "VN-003",
+          "VN-004",
+          "VN-005",
+          "VN-006",
+          "VN-007"
+        ],
+        "note": "VN-001~007의 시즌 전환 후 게임에 표시된 베트남 서버 두 곳입니다. 기존 서버별 배정은 확인되지 않았습니다."
       },
       {
         "season": 3,
@@ -9672,6 +9679,7 @@ window.SAMGUK = {
     "planned": [],
     "mainland": {
       "refs": [
+        "cnFight",
         "cn23",
         "cn26",
         "cn26Update",
@@ -10148,6 +10156,78 @@ window.SAMGUK = {
         "1차 매칭 완료 및 지역 선점 안내",
         "https://www.taptap.cn/moment/885603233265880730?group_id=321868",
         "2026-12-25"
+      ],
+      "krAS5": [
+        "한국 공식 카페",
+        "AS-005 개설 시각",
+        "https://cafe.naver.com/f-e/cafes/31617798/articles/5799",
+        "2026-12-30"
+      ],
+      "krCup2": [
+        "한국 공식 카페",
+        "아시안컵 풍운재기 전환과 점검",
+        "https://cafe.naver.com/f-e/cafes/31617798/articles/5820",
+        "2026-12-31"
+      ],
+      "krJoin2": [
+        "한국 공식 카페",
+        "S-2019와 S-0024 통합 및 한국 풍운전 보상",
+        "https://cafe.naver.com/f-e/cafes/31617798/articles/5819",
+        "2026-12-31"
+      ],
+      "krJan16": [
+        "한국 공식 카페",
+        "S-2019와 S-0024 정산 및 천하의 패업 일정",
+        "https://cafe.naver.com/f-e/cafes/31617798/articles/5821",
+        "2026-12-31"
+      ],
+      "cnFight": [
+        "중국 본토 공식 TapTap",
+        "결수하비 교전 단계 안내",
+        "https://www.taptap.cn/moment/887814908542978600",
+        "2026-12-31"
+      ],
+      "vnOpen17": [
+        "베트남판 공식 페이스북",
+        "VN-017 개설 안내",
+        "https://www.facebook.com/photo.php?fbid=122136084627458324&set=pb.61593749732738.-2207520000",
+        "2026-12-27"
+      ],
+      "vnOpen18": [
+        "베트남판 공식 페이스북",
+        "VN-018 개설 안내",
+        "https://www.facebook.com/photo.php?fbid=122136760881458324&set=pb.61593749732738.-2207520000",
+        "2026-12-29"
+      ],
+      "vnAS5": [
+        "베트남판 공식 페이스북",
+        "AS-005 개설 확인",
+        "https://www.facebook.com/photo.php?fbid=122137224075458324&set=pb.61593749732738.-2207520000",
+        "2027-01-01"
+      ],
+      "twAS5": [
+        "번체판 공식 페이스북",
+        "AS-005 현지 개설 시각",
+        "https://www.facebook.com/photo.php?fbid=122181604364991094&set=pb.61579732839365.-2207520000",
+        "2026-12-30"
+      ],
+      "twCup2": [
+        "번체판 공식 페이스북",
+        "아시안컵 풍운재기 업데이트",
+        "https://www.facebook.com/photo.php?fbid=122181698366991094&set=pb.61579732839365.-2207520000",
+        "2026-12-31"
+      ],
+      "twJan16": [
+        "번체판 공식 페이스북",
+        "S-0024와 S-2019의 천하의 패업 전환 일정",
+        "https://www.facebook.com/photo.php?fbid=122181722666991094&set=pb.61579732839365.-2207520000",
+        "2026-12-31"
+      ],
+      "twJoin2": [
+        "번체판 공식 페이스북",
+        "S-0024 국제 서버 통합 안내",
+        "https://www.facebook.com/photo.php?fbid=122181722246991094&set=pb.61579732839365.-2207520000",
+        "2026-12-31"
       ]
     },
     "cohorts": [
@@ -10290,13 +10370,27 @@ window.SAMGUK = {
         "codes": [
           "S-0024"
         ],
-        "title": "풍운재기",
-        "desc": "현재 S-0022·S-0023과 같은 시즌입니다. 두 서버의 천하의 패업 전환 공지에는 포함되지 않았습니다.",
-        "more": [],
+        "title": "풍운재기 → 천하의 패업",
+        "desc": "한국 S-2019와 함께 1월 9일 정산, 1월 16일 천하의 패업 진입이 공지됐습니다. S-0022·0023보다 한 주 늦습니다.",
+        "more": [
+          "KR-S-2019"
+        ],
         "refs": [
           [
-            "twW1",
-            "전환 대상 확인"
+            "krJan16",
+            "한국 일정"
+          ],
+          [
+            "twJan16",
+            "대만 일정"
+          ],
+          [
+            "krJoin2",
+            "한국 통합"
+          ],
+          [
+            "twJoin2",
+            "번체권 통합"
           ]
         ]
       },
@@ -10882,18 +10976,18 @@ window.SAMGUK = {
         "more": []
       }
     ],
-    "checkedKst": "12:05",
+    "checkedKst": "11:53",
     "matchDates": {
-      "cup": [
-        "2026-12-28",
-        "2027-01-01"
-      ],
       "first": [
         "2027-01-04",
         "2027-01-08"
+      ],
+      "second": [
+        "2027-01-11",
+        "2027-01-15"
       ]
     },
-    "gameChecked": "2026-12-26",
-    "gameCheckedKst": "15:17"
+    "gameChecked": "2027-01-02",
+    "gameCheckedKst": "11:53"
   }
 };
