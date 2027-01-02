@@ -21,7 +21,7 @@ const cardPacks=(()=>{
    const selector=`<nav class="pack-seasons" aria-label="카드팩 시즌">${seasonIds.map(sid=>`<button data-season="${sid}" aria-pressed="${sid===curr}"><span>시즌 ${sid}</span>${sid>2?`<small>${h(get(sid).name)}</small>`:''}</button>`).join('')}</nav>`;
    return `<div class="wrap inner-page pack-page">${subtitle([1,4].includes(curr)?'패업 한정 카드팩':'카드팩',description)}${selector}${known?`
      <div class="filters">${field('quick','팩 이름, 무장, 전법 검색')}<div id="buttons"></div></div>
-     <div id="catalog"></div><p class="hint">목록 순서와 실제 해금 순서는 다를 수 있습니다. ${curr===5?'시즌 5 신규 전법은 한자음으로 표기했습니다. '+source(5):'한국판 게임 화면을 기준으로 정리했습니다.'}</p>`:''}</div>`;
+     <div id="catalog"></div><p class="hint">목록 순서와 실제 해금 순서는 다를 수 있습니다. ${curr===5?'신규 전법 7종은 한국판 이름으로 표기했습니다. '+source(5):'한국판 게임 화면을 기준으로 정리했습니다.'}</p>`:''}</div>`;
  }
  // Keep each capture intact. Display its eight gold slots in the original reading order.
  function art(p,kind,n){

@@ -2,6 +2,33 @@
 // Translate SheetData's display strings to the simulator's API model. Keep pristine
 // references so a second sheet refresh never uses the previous conversion as input.
 window.SitePresets=(()=>{
+ // The engine and saved presets use the original identifiers. Scope this
+ // translation to tactic fields. The heavy shield trait has a homonym.
+ const skillNames=Object.freeze({
+    "귀연부동": "부동의 태세",
+    "예려합도": "현명한 지혜",
+    "은위병행": "은혜와 위엄",
+    "미우주무": "사전 준비",
+    "유적심입": "깊숙이 유인",
+    "풍조화세": "화력 지원",
+    "진목횡모": "창끝의 빛",
+    "천기중성": "철옹성",
+    "시용극적": "적진 관통",
+    "주흉전역": "역적 척결",
+    "구수어상": "맹수 돌격",
+    "결언경도": "거센 파도",
+    "신사독행": "신중한 행동"
+ });
+ const legacy=new RegExp(Object.keys(skillNames).join('|'),'gu');
+ const official=new RegExp(Object.values(skillNames).map(s=>s.replace(/ /g,'\\s*')).join('|'),'gu');
+ const keys=new Map(Object.entries(skillNames).map(([key,label])=>[label.replace(/\s/g,''),key]));
+ const skillLabel=text=>typeof text==='string'?text.replace(legacy,key=>skillNames[key]):text;
+ const skillKey=text=>typeof text==='string'?text.replace(official,label=>keys.get(label.replace(/\s/g,''))):text;
+ function displayDeck(deck){
+   // Do not write through to a Sheets cache or a Firestore edit.
+   const heroes=deck.heroes.map(hero=>({...hero,skills:hero.skills.map(skillLabel)}));
+   return {...deck,heroes};
+ }
  const originals=new WeakMap();
  const clean=v=>String(v??'').replace(/[<>&"'`\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,240);
  const first=v=>String(v||'').split(/\s*(?:\/|→| · )\s*/)[0].trim();
@@ -163,12 +190,13 @@ window.SitePresets=(()=>{
      const templates=Object.values(orig.sets[label]),next=Object.create(null);
      for(const d of rows){
        const number=d.id.match(/^s\d+-(\d+)(?:-v\d+)?$/)?.[1];
-       const notes=new Set(),preset=convert(meta,d,templates[number-1],catalog,notes);
+       const unitData={...d,heroes:d.heroes.map(hero=>({...hero,skills:hero.skills.map(skillKey)}))};
+       const notes=new Set(),preset=convert(meta,unitData,templates[number-1],catalog,notes);
        const title=clean([d.key==='daily'?'공존 · '+d.group+' · ':'',d.flag,d.tier,d.name].filter(Boolean).join(' '))||'편성 '+clean(d.range);
        let key=title,n=1;
        while(Object.hasOwn(next,key))key=title+' ('+(++n)+')';
        if(preset)next[key]=preset;
-       index[d.id]={season:'',key:preset?key:'',title:key,note:[...notes].join(' · ')};
+       index[d.id]={season:'',key:preset?key:'',title:key,note:[...notes].map(skillLabel).join(' · ')};
      }
      const size=Object.keys(next).length,season=label.replace(/\d+덱\)$/,size+'덱)');
      // A season with no published decks still supports manual composition.
@@ -183,5 +211,5 @@ window.SitePresets=(()=>{
    meta.seasons=seasons;meta.season_presets=sets;
    return index;
  }
- return {install};
+ return {install,skillNames,skillLabel,skillKey,displayDeck};
 })();

@@ -8,6 +8,18 @@ function formatSeason(label) {
 // from a previous worker or leave old previews waiting after a restart.
 const BattleEngine=(()=>{
   const by=id=>document.getElementById(id);
+  // A response is a private structured clone. Localize the displayed fields
+  // after the engine returns so saved exports and searchable events agree.
+  function displayResult(record){
+    if(!record||typeof record!=='object')return record;
+    for(const key of Object.keys(record)){
+      if(key==='troop'||key==='병종')continue;
+      const v=record[key];
+      if(typeof v==='string')record[key]=SitePresets.skillLabel(v);
+      else if(v&&typeof v==='object')displayResult(v);
+    }
+    return record;
+  }
   const pending=new Map();
   let worker=null, online=false, sequence=0;
   function stop(err){
@@ -48,8 +60,8 @@ const BattleEngine=(()=>{
       const job=pending.get(data.id);
       if(!job)return;
       pending.delete(data.id);
-      if(data.reason)job.reject(new Error(data.reason));
-      else job.resolve({ok:!data.value.error,json:async()=>data.value});
+      if(data.reason)job.reject(new Error(SitePresets.skillLabel(data.reason)));
+      else job.resolve({ok:!data.value.error,json:async()=>displayResult(data.value)});
     };
   }
   function request(path,{body,signal}){

@@ -334,11 +334,11 @@ function getSkillSearchGroups(allowed) {
   for (const sk of META.skills) {
     if (uniqSet.has(sk.name) || !allowed.includes(sk.name)) continue;
     if (sk.implemented) {
-      impl.push({ value: sk.name, label: sk.name, title: sk.effect || "", unimpl: false });
+      impl.push({ value: sk.name, label: SitePresets.skillLabel(sk.name), title: sk.effect || "", unimpl: false });
     } else if (sk.predicted) {
-      pred.push({ value: sk.name, label: `[예측] ${sk.name}`, title: sk.effect || "", unimpl: false });
+      pred.push({ value: sk.name, label: `[예측] ${SitePresets.skillLabel(sk.name)}`, title: sk.effect || "", unimpl: false });
     } else {
-      unimpl.push({ value: sk.name, label: `[미구현] ${sk.name}`, title: sk.effect || "", unimpl: true });
+      unimpl.push({ value: sk.name, label: `[미구현] ${SitePresets.skillLabel(sk.name)}`, title: sk.effect || "", unimpl: true });
     }
   }
   return [
@@ -433,7 +433,7 @@ function attachSearchBox(el, groups, initialValue, onSelect, bookOwner = "") {
   let currentVal = initialValue || "";
   let blurTimer;
   const restore = () => {
-    const text = bookOwner ? bookLabel(currentVal) : currentVal;
+    const text = bookOwner ? bookLabel(currentVal) : SitePresets.skillLabel(currentVal);
     const gold = !!bookOwner && isHeroBook(bookOwner,currentVal);
     input.value = text;
     el.classList.toggle("hero-book",gold);
@@ -461,7 +461,7 @@ function attachSearchBox(el, groups, initialValue, onSelect, bookOwner = "") {
           html += `<div class="book-missing hero-book" aria-disabled="true">${escapeHtml(it.label)} <small>목록 미등록</small></div>`;
           continue;
         }
-        html += `<div class="sbox-item ${it.unimpl ? "unimpl" : ""} ${it.exclusive ? "hero-book" : ""}" data-val="${escapeHtml(it.value)}" title="${escapeHtml(it.title)}">${escapeHtml(it.label)}</div>`;
+        html += `<div class="sbox-item ${it.unimpl ? "unimpl" : ""} ${it.exclusive ? "hero-book" : ""}" data-val="${escapeHtml(it.value)}" title="${escapeHtml(SitePresets.skillLabel(it.title))}">${escapeHtml(it.label)}</div>`;
       }
     }
     if (!count) html = `<div class="sbox-empty">검색 결과 없음</div>`;
@@ -747,7 +747,7 @@ function renderSheetInfo(side, st) {
         changes.push(() => action(next));
         const book = label.startsWith("병법 ");
         const gold = book && isHeroBook(row.g,next);
-        choices.push(`<button type="button" class="sheet-choice${gold?" is-exclusive":""}" data-option="${changes.length - 1}">${escapeHtml(label)} → ${escapeHtml(book ? bookLabel(next) : next)}</button>`);
+        choices.push(`<button type="button" class="sheet-choice${gold?" is-exclusive":""}" data-option="${changes.length - 1}">${escapeHtml(label)} → ${escapeHtml(book ? bookLabel(next) : SitePresets.skillLabel(next))}</button>`);
       }
       for (const slot of [1,2]) {
         const text = row["s" + slot] || "";
@@ -768,7 +768,7 @@ function renderSheetInfo(side, st) {
     }
     return `<div class="sheet-unit">
         <strong>${escapeHtml(row.g)}</strong> · ${display(row.troop)}
-        <div>${display(row.s1)} + ${display(row.s2)}</div>
+        <div>${display(SitePresets.skillLabel(row.s1))} + ${display(SitePresets.skillLabel(row.s2))}</div>
         <div>${row.book.split("\n").map(line=>line.split("/").map(item=>{
           const label=escapeHtml(bookLabel(item));
           return isHeroBook(row.g,item) ? `<span class="is-exclusive">${label}</span>` : label;
@@ -891,7 +891,7 @@ function renderSide(side) {
 
         <div class="section-label">전법</div>
         <div class="row-pair">
-          <div class="mini-select unique-skill unique-locked" title="고유전법 (무장 고정)">${escapeHtml(u.전법[0] || g.unique_skill || "-")}</div>
+          <div class="mini-select unique-skill unique-locked" title="고유전법 (무장 고정)">${escapeHtml(SitePresets.skillLabel(u.전법[0] || g.unique_skill || "-"))}</div>
           <select class="mini-select f-skg0" title="고유전법 승품">${gradeOptions(u.전법돌파[0], "승")}</select>
         </div>
         <div class="row-pair">
@@ -1289,7 +1289,7 @@ function seasonChanges(key, previous) {
   const access = META.season_access[key];
   const list = (label, current, before) => {
     const added = current.filter(item=>!before.includes(item));
-    return added.length ? `<dt>${label}</dt><dd>${escapeHtml(added.join(" · "))}</dd>` : "";
+    return added.length ? `<dt>${label}</dt><dd>${escapeHtml(added.map(SitePresets.skillLabel).join(" · "))}</dd>` : "";
   };
   const note = key === "시즌 4" ? "진영 전법 4종을 포함합니다."
     : key === "시즌 5" ? "장품 무장과 연의 전법은 한실의 융성에서만 선택할 수 있습니다."
@@ -1425,7 +1425,7 @@ function renderResults(data, sentPayload) {
                 <span>${valParts.join(" / ")}</span>
               </div>
               <div class="skill-counts">
-                <span>${sk.name === "천기중성" ? "포진 발동" : "발동"} ${countLabel(sk.casts)}</span>
+                <span>${sk.name === "철옹성" ? "포진 발동" : "발동"} ${countLabel(sk.casts)}</span>
                 <span>${sk.redirects == null ? "타격 " + countLabel(sk.hits) : "대리 피격 " + countLabel(sk.redirects)}</span>
               </div>
               ${sk.choseon ? `
@@ -1540,7 +1540,7 @@ function renderSampleLog(turns, fullLines) {
 
   // 방어 획득과 소모를 첫 경기에서 시간순으로 모은다. 전체 로그와 복사 원문은 유지한다.
   const defenseLines = fullLines.filter(l =>
-    /금성의 철벽|연의·경무장|천기중성|\[방어\] 소모|\[병법-병령\]/.test(l));
+    /금성의 철벽|연의·경무장|철옹성|\[방어\] 소모|\[병법-병령\]/.test(l));
   // 실제 발동만 모은다. 포진 효과와 피해 줄은 횟수에서 제외한다.
   const choseonLines = fullLines.filter(l => l.includes("[초선차전(예측)]"));
   const bonusCount = choseonLines.filter(l => l.includes("<융중대>-초선차전")).length;
@@ -1570,7 +1570,7 @@ function renderSampleLog(turns, fullLines) {
     tabBtns.push(`<button type="button" class="log-tab" data-turn="${t.turn}">${escapeHtml(t.label)} (${t.lines.length})</button>`);
   }
   if (defenseLines.length) {
-    tabBtns.push(`<button type="button" class="log-tab" data-turn="defense" title="포진부터 마지막 턴까지 금성의 철벽, 연의·경무장, 천기중성과 관련 방어 기록">방어 전법 (${defenseLines.length}줄)</button>`);
+    tabBtns.push(`<button type="button" class="log-tab" data-turn="defense" title="포진부터 마지막 턴까지 금성의 철벽, 연의·경무장, 철옹성과 관련 방어 기록">방어 전법 (${defenseLines.length}줄)</button>`);
   }
   if (choseonLines.length) {
     const split = bonusCount ? ` · 융중대 ${bonusCount}회 포함` : "";

@@ -2,7 +2,7 @@
 const atlas=(()=>{
  const {heroes,skills,levels}=window.ATLAS;
  const order=['무력','지력','통솔','선공'];
- const aliases={'황실의 가호':'황심의 가호','위무 출정':'위의 출정','경(鏡)·용의주도':'반·용의주도'};
+ const aliases={...SitePresets.skillNames,'황실의 가호':'황심의 가호','위무 출정':'위의 출정','경(鏡)·용의주도':'반·용의주도'};
  const seasonsByName=new Map(), seasonal=new Set();
  for(const s of window.SAMGUK.seasons){
    for(const n of [...s.heroes,...s.skills]){
@@ -23,7 +23,7 @@ const atlas=(()=>{
  const family=n=>skills[n].owners.length?'고유':seasonal.has(n)?special(n):'학습';
  const seasonText=n=>seasonal.has(n)?'시즌 '+seasonsByName.get(n).join('·')+' 한정':'시즌 '+first(n)+'부터';
  const troopIcon={'방패병':'shield','궁병':'bow','창병':'spear','기병':'horse'};
- const provenance=v=>v.tw?'대만판 W5':v.source==='해외판 기반 예상'?'해외판 참고':v.source==='원본 전법 참고'?'원본 참고':'';
+ const provenance=v=>v.source==='한국판 명칭'?'한국판 명칭':v.tw?'대만판 W5':v.source==='해외판 기반 예상'?'해외판 참고':v.source==='원본 전법 참고'?'원본 참고':'';
  const tag=(text,cls='')=>`<span class="at-tag ${cls}">${h(text)}</span>`;
  const troop=t=>`<span class="at-troop">${troopIcon[t]?ic(troopIcon[t],15):''}${h(t)}</span>`;
  const unique=ls=>[...new Set(ls.filter(Boolean))];
@@ -39,7 +39,7 @@ const atlas=(()=>{
  function linked(t,sid){
    let offset=0,result='';
    for(const {word,index,key} of matches(t)){
-     result+=h(t.slice(offset,index))+link(key,word,sid);
+     result+=h(t.slice(offset,index))+link(key,SitePresets.skillLabel(word),sid);
      offset=index+word.length;
    }
    return result+h(t.slice(offset));

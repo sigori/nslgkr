@@ -26,7 +26,7 @@ function showBattleReport(host, report, runs, portraits = {}, gameNo = 1) {
   }
   let back = null;
   const isChoseon = e => e.kind==="cast" && e.skill==="초선차전";
-  const isGuard = e => !!e.guard || e.kind==="guard" || /금성의 철벽|연의·경무장|천기중성|병령/.test(e.skill || "");
+  const isGuard = e => !!e.guard || e.kind==="guard" || /금성의 철벽|연의·경무장|철옹성|병령/.test(e.skill || "");
   const choseon = timeline.filter(x => isChoseon(x.e));
   const bonus = choseon.filter(x => x.e.branch==="융중대").length;
   const filters = {
@@ -187,7 +187,7 @@ function showBattleReport(host, report, runs, portraits = {}, gameNo = 1) {
   }
   function filtered() {
     if (state.trace) return timeline.filter(({e})=>roots.get(e.seq)===state.trace);
-    const text=state.q.toLowerCase().replace(/\s/g,"");
+    const text=SitePresets.skillLabel(state.q).toLowerCase().replace(/\s/g,"");
     return timeline.filter(({t,e})=>matchesTurn(t) && keysMatch(e) && filters[state.kind][1](e) &&
       (!text || (bookText(e)+" "+(e.detail||"")).toLowerCase().replace(/\s/g,"").includes(text)));
   }

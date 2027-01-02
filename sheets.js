@@ -143,6 +143,7 @@ const sheets=(()=>{
  function commit(key,value){
    state[key].source=value;
    value=effective(key,value);
+   if(deckTabs.includes(key))value={...value,decks:value.decks.map(SitePresets.displayDeck)};
    if(deckKeys.includes(key))seasons[Number(key[1])-1].decks=value.decks;
    state[key].value=value;
  }

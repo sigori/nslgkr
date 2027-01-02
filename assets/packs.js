@@ -44,43 +44,43 @@ window.PACKS = [
     ],
     "skill": [
       {
-        "k": "귀연부동",
+        "k": "부동의 태세",
         "z": "巋然不動",
         "isnew": true,
         "added": false
       },
       {
-        "k": "예려합도",
+        "k": "현명한 지혜",
         "z": "睿慮合圖",
         "isnew": true,
         "added": false
       },
       {
-        "k": "은위병행",
+        "k": "은혜와 위엄",
         "z": "恩威並行",
         "isnew": true,
         "added": false
       },
       {
-        "k": "미우주무",
+        "k": "사전 준비",
         "z": "未雨綢繆",
         "isnew": true,
         "added": false
       },
       {
-        "k": "유적심입",
+        "k": "깊숙이 유인",
         "z": "誘敵深入",
         "isnew": true,
         "added": false
       },
       {
-        "k": "풍조화세",
+        "k": "화력 지원",
         "z": "風助火勢",
         "isnew": true,
         "added": false
       },
       {
-        "k": "진목횡모",
+        "k": "창끝의 빛",
         "z": "瞋目橫矛",
         "isnew": true,
         "added": false
@@ -131,37 +131,37 @@ window.PACKS = [
     ],
     "skill": [
       {
-        "k": "예려합도",
+        "k": "현명한 지혜",
         "z": "睿慮合圖",
         "isnew": true,
         "added": false
       },
       {
-        "k": "은위병행",
+        "k": "은혜와 위엄",
         "z": "恩威並行",
         "isnew": true,
         "added": false
       },
       {
-        "k": "미우주무",
+        "k": "사전 준비",
         "z": "未雨綢繆",
         "isnew": true,
         "added": false
       },
       {
-        "k": "유적심입",
+        "k": "깊숙이 유인",
         "z": "誘敵深入",
         "isnew": true,
         "added": false
       },
       {
-        "k": "풍조화세",
+        "k": "화력 지원",
         "z": "風助火勢",
         "isnew": true,
         "added": false
       },
       {
-        "k": "진목횡모",
+        "k": "창끝의 빛",
         "z": "瞋目橫矛",
         "isnew": true,
         "added": false
@@ -230,43 +230,43 @@ window.PACKS = [
     ],
     "skill": [
       {
-        "k": "귀연부동",
+        "k": "부동의 태세",
         "z": "巋然不動",
         "isnew": true,
         "added": false
       },
       {
-        "k": "예려합도",
+        "k": "현명한 지혜",
         "z": "睿慮合圖",
         "isnew": true,
         "added": false
       },
       {
-        "k": "은위병행",
+        "k": "은혜와 위엄",
         "z": "恩威並行",
         "isnew": true,
         "added": false
       },
       {
-        "k": "미우주무",
+        "k": "사전 준비",
         "z": "未雨綢繆",
         "isnew": true,
         "added": false
       },
       {
-        "k": "유적심입",
+        "k": "깊숙이 유인",
         "z": "誘敵深入",
         "isnew": true,
         "added": false
       },
       {
-        "k": "풍조화세",
+        "k": "화력 지원",
         "z": "風助火勢",
         "isnew": true,
         "added": false
       },
       {
-        "k": "진목횡모",
+        "k": "창끝의 빛",
         "z": "瞋目橫矛",
         "isnew": true,
         "added": false
@@ -728,7 +728,7 @@ window.PACKS = [
         "added": false
       },
       {
-        "k": "귀연부동",
+        "k": "부동의 태세",
         "z": "巋然不動",
         "isnew": true,
         "added": true
@@ -1041,7 +1041,7 @@ window.PACKS = [
     ],
     "skill": [
       {
-        "k": "미우주무",
+        "k": "사전 준비",
         "z": "未雨綢繆",
         "isnew": true,
         "added": true
@@ -1184,7 +1184,7 @@ window.PACKS = [
         "added": false
       },
       {
-        "k": "진목횡모",
+        "k": "창끝의 빛",
         "z": "瞋目橫矛",
         "isnew": true,
         "added": true
@@ -1202,7 +1202,7 @@ window.PACKS = [
         "added": false
       },
       {
-        "k": "은위병행",
+        "k": "은혜와 위엄",
         "z": "恩威並行",
         "isnew": true,
         "added": true
@@ -1280,19 +1280,19 @@ window.PACKS = [
     ],
     "skill": [
       {
-        "k": "유적심입",
+        "k": "깊숙이 유인",
         "z": "誘敵深入",
         "isnew": true,
         "added": true
       },
       {
-        "k": "풍조화세",
+        "k": "화력 지원",
         "z": "風助火勢",
         "isnew": true,
         "added": true
       },
       {
-        "k": "예려합도",
+        "k": "현명한 지혜",
         "z": "睿慮合圖",
         "isnew": true,
         "added": true

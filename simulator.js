@@ -27,7 +27,7 @@ const battlePage=(()=>{
      frame=document.createElement('iframe');
      frame.id='battleFrame';
      frame.title='전투 시뮬레이터 편성과 전보';
-     frame.src='./sim/index.html';
+     frame.src='./sim/index.html?v=e25f773a0e';
      frame.addEventListener('load',()=>{
        ready=!!frame.contentWindow?.StrategyBattle;
        if(!ready){notify('시뮬레이터를 불러오지 못했습니다. 페이지를 새로고침하세요.');return;}
